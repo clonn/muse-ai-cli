@@ -205,7 +205,12 @@ func doctor(ctx context.Context) fields {
 func run(args []string, timeout time.Duration) error {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	switch strings.Join(args, " ") {
+	command := strings.Join(args, " ")
+	// Quoted command names must never alias a multi-argument form.
+	if len(args) > 0 && strings.ContainsAny(args[0], " \t\n") {
+		return failure("invalid_arguments", "Invalid command name. Run muse-ai --help.")
+	}
+	switch command {
 	case "--version", "version":
 		fmt.Println("muse-ai " + version)
 		return nil

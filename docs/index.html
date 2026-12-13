@@ -9,13 +9,17 @@
 <div class="guide"><section id="install"><h2>Install or update</h2><p class="meta"><a id="release" href="https://github.com/clonn/muse-ai-cli/releases/latest">Latest release and checksums</a></p>
 <p>Choose your platform. Run the installer again to update, then check the installed version.</p>
 <div class="platforms" hidden><button data-platform="mac" aria-pressed="true">macOS</button><button data-platform="win" aria-pressed="false">Windows</button></div>
-<div id="mac"><h3>macOS</h3><p>Apple Silicon, macOS 15 or later. Run in Terminal.</p><div class="command"><pre><code>curl -fsSL https://github.com/clonn/muse-ai-cli/releases/latest/download/install.sh -o /tmp/muse-ai-install.sh
-/bin/sh /tmp/muse-ai-install.sh
+<div id="mac"><h3>macOS</h3><p>Apple Silicon, macOS 15 or later. Run in Terminal.</p><div class="command"><pre><code>installer=$(mktemp)
+curl -fsSL https://github.com/clonn/muse-ai-cli/releases/latest/download/install.sh -o &quot;$installer&quot; &amp;&amp; /bin/sh &quot;$installer&quot;
+rm -f &quot;$installer&quot;
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;
 muse-ai --version</code></pre></div></div>
 <div id="win"><h3>Windows</h3><p id="win-state">See the release assets for the available Windows installer. <a href="https://github.com/clonn/muse-ai-cli/releases/latest">GitHub Releases</a></p><div id="win-command" hidden><p>Windows 11 x64. Open Windows PowerShell. If script execution is restricted, download the ZIP from the release and extract both executables together.</p><div class="command"><pre><code>$installer = Join-Path $env:TEMP &quot;muse-ai-install.ps1&quot;
 Invoke-WebRequest https://github.com/clonn/muse-ai-cli/releases/latest/download/install.ps1 -OutFile $installer
 &amp; $installer</code></pre></div></div></div></section>
+<section id="account"><h2>First run and sign-in</h2><p>Starting with v0.2.0, run muse-ai auth login and complete sign-in in your browser. Keep the Muse chat visible. Use doctor to check permissions or auth status to check the browser session.</p><div class="command"><pre><code>muse-ai auth login
+muse-ai auth status
+muse-ai doctor</code></pre></div></section>
 <section id="use"><h2>Capture a window</h2><p>Check permissions and find the target app. Replace 412 with its PID, then replace 821 with the window ID returned by the list command. Choose a new filename.</p><div class="command"><pre><code>muse-ai doctor
 muse-ai app list
 muse-ai window list --pid 412

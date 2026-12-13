@@ -9,13 +9,17 @@
 <div class="guide"><section id="install"><h2>安裝或更新</h2><p class="meta"><a id="release" href="https://github.com/clonn/muse-ai-cli/releases/latest">最新版本與檢查碼</a></p>
 <p>選擇你的平台。更新時再執行一次安裝程式，然後檢查版本。</p>
 <div class="platforms" hidden><button data-platform="mac" aria-pressed="true">macOS</button><button data-platform="win" aria-pressed="false">Windows</button></div>
-<div id="mac"><h3>macOS</h3><p>適用於 Apple Silicon、macOS 15 以上。在「終端機」執行。</p><div class="command"><pre><code>curl -fsSL https://github.com/clonn/muse-ai-cli/releases/latest/download/install.sh -o /tmp/muse-ai-install.sh
-/bin/sh /tmp/muse-ai-install.sh
+<div id="mac"><h3>macOS</h3><p>適用於 Apple Silicon、macOS 15 以上。在「終端機」執行。</p><div class="command"><pre><code>installer=$(mktemp)
+curl -fsSL https://github.com/clonn/muse-ai-cli/releases/latest/download/install.sh -o &quot;$installer&quot; &amp;&amp; /bin/sh &quot;$installer&quot;
+rm -f &quot;$installer&quot;
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;
 muse-ai --version</code></pre></div></div>
 <div id="win"><h3>Windows</h3><p id="win-state">請查看發行檔案，確認此版本提供 Windows 安裝程式。 <a href="https://github.com/clonn/muse-ai-cli/releases/latest">GitHub Releases</a></p><div id="win-command" hidden><p>適用於 Windows 11 x64。開啟 Windows PowerShell。如果系統限制執行腳本，可從發行頁下載 ZIP 並將兩個執行檔一起解壓縮。</p><div class="command"><pre><code>$installer = Join-Path $env:TEMP &quot;muse-ai-install.ps1&quot;
 Invoke-WebRequest https://github.com/clonn/muse-ai-cli/releases/latest/download/install.ps1 -OutFile $installer
 &amp; $installer</code></pre></div></div></div></section>
+<section id="account"><h2>首次登入</h2><p>從 v0.2.0 起，執行 muse-ai auth login 後，在瀏覽器完成登入並保持聊天分頁可見。可用 doctor 檢查權限、用 auth status 查看瀏覽器狀態。</p><div class="command"><pre><code>muse-ai auth login
+muse-ai auth status
+muse-ai doctor</code></pre></div></section>
 <section id="use"><h2>擷取指定視窗</h2><p>先檢查權限並找到目標程式。將 412 換成它的 PID，再將 821 換成查詢傳回的視窗 ID。請選用新的檔名。</p><div class="command"><pre><code>muse-ai doctor
 muse-ai app list
 muse-ai window list --pid 412

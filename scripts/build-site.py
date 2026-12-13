@@ -10,10 +10,11 @@ for zh in (False, True):
     lang = t('en', 'zh-Hant')
     def command(s):
         return '<div class="command"><pre><code>' + escape(s) + '</code></pre></div>'
-    install = 'curl -fsSL '+repo+'/releases/latest/download/install.sh -o /tmp/muse-ai-install.sh\n/bin/sh /tmp/muse-ai-install.sh\nexport PATH="$HOME/.local/bin:$PATH"\nmuse-ai --version'
+    install = 'installer=$(mktemp)\ncurl -fsSL '+repo+'/releases/latest/download/install.sh -o "$installer" && /bin/sh "$installer"\nrm -f "$installer"\nexport PATH="$HOME/.local/bin:$PATH"\nmuse-ai --version'
     windows = '$installer = Join-Path $env:TEMP "muse-ai-install.ps1"\nInvoke-WebRequest '+repo+'/releases/latest/download/install.ps1 -OutFile $installer\n& $installer'
     example_0 = command('muse-ai doctor\nmuse-ai app list\nmuse-ai window list --pid 412\nmuse-ai window capture 821 draft.png')
     example_1 = command('muse-ai ui tree 412\nmuse-ai ui set 412 SNAPSHOT ELEMENT_PATH "Review this draft"\nmuse-ai ui tree 412')
+    account = command("muse-ai auth login\nmuse-ai auth status\nmuse-ai doctor")
     content = f'''<!doctype html>
 <html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t('muse-ai CLI | Desktop commands and installation','muse-ai CLI | 桌面操作與安裝指南')}</title>
@@ -27,8 +28,9 @@ for zh in (False, True):
 <div class="platforms" hidden><button data-platform="mac" aria-pressed="true">macOS</button><button data-platform="win" aria-pressed="false">Windows</button></div>
 <div id="mac"><h3>macOS</h3><p>{t('Apple Silicon, macOS 15 or later. Run in Terminal.','適用於 Apple Silicon、macOS 15 以上。在「終端機」執行。')}</p>{command(install)}</div>
 <div id="win"><h3>Windows</h3><p id="win-state">{t('See the release assets for the available Windows installer.','請查看發行檔案，確認此版本提供 Windows 安裝程式。')} <a href="{repo}/releases/latest">GitHub Releases</a></p><div id="win-command" hidden><p>{t('Windows 11 x64. Open Windows PowerShell. If script execution is restricted, download the ZIP from the release and extract both executables together.','適用於 Windows 11 x64。開啟 Windows PowerShell。如果系統限制執行腳本，可從發行頁下載 ZIP 並將兩個執行檔一起解壓縮。')}</p>{command(windows)}</div></div></section>
+<section id="account"><h2>{t('First run and sign-in','首次登入')}</h2><p>{t('Starting with v0.2.0, run muse-ai auth login and complete sign-in in your browser. Keep the Muse chat visible. Use doctor to check permissions or auth status to check the browser session.','從 v0.2.0 起，執行 muse-ai auth login 後，在瀏覽器完成登入並保持聊天分頁可見。可用 doctor 檢查權限、用 auth status 查看瀏覽器狀態。')}</p>{account}</section>
 <section id="use"><h2>{t('Capture a window','擷取指定視窗')}</h2><p>{t('Check permissions and find the target app. Replace 412 with its PID, then replace 821 with the window ID returned by the list command. Choose a new filename.','先檢查權限並找到目標程式。將 412 換成它的 PID，再將 821 換成查詢傳回的視窗 ID。請選用新的檔名。')}</p>{example_0}</section>
 <section><h2>{t('Fill a draft in the background','在背景填入草稿')}</h2><p>{t('Read the tree and copy the snapshot and path of a writable field. Inspect the tree again after the edit to verify it. Some apps bring their own windows forward.','讀取元件樹，複製當次 snapshot 與可寫入欄位的 path。填入後再讀一次以確認結果。部分 App 會自行將視窗帶到前景。')}</p>{example_1}</section>
 <section><h2>{t('Version history','版本紀錄')}</h2><p>{t('Each release includes its downloads, checksums and changes. Use the guide at the same tag for version-specific commands.','每個版本的發行頁都有下載、檢查碼及變更說明。查詢特定版本的指令時，請使用相同標籤的指南。')}</p><a href="{repo}/releases">{t('All releases','所有版本')}</a> · <a id="manual" href="{repo}/blob/main/{t('README.md','README.zh-Hant.md')}">{t('Command guide','指令指南')}</a></section></div></main>
 <footer><span>muse-ai CLI</span><a href="{repo}/issues">{t('Report an issue','回報問題')}</a></footer><script defer src="site.js"></script></body></html>'''
-    (root/'docs'/t('index.html','zh-hant.html')).write_text(content)
+    (root/'docs'/t('index.html','zh-hant.html')).write_bytes(content.encode('utf-8'))
