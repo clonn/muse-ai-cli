@@ -8,6 +8,17 @@
 
 The prebuilt release supports **Apple Silicon Macs running macOS 15 or later**.
 
+### Quick install (macOS built-in tools only)
+
+```sh
+curl -fsSL https://github.com/clonn/muse-ai-cli/releases/download/v0.1.0/install.sh | /bin/sh
+"$HOME/.local/bin/muse-ai" doctor
+```
+
+The installer checks the release's SHA-256 and installs a single executable in `~/.local/bin`. To use the short command immediately, run `export PATH="$HOME/.local/bin:$PATH"`. Add the same line to `~/.zshrc` for new terminals. [Read the installer](scripts/install.sh)
+
+### With Homebrew
+
 ```sh
 brew tap clonn/muse-ai-cli https://github.com/clonn/muse-ai-cli
 brew install clonn/muse-ai-cli/muse-ai
@@ -15,7 +26,7 @@ muse-ai --version
 muse-ai doctor
 ```
 
-### Install without Homebrew
+### Download and verify manually
 
 Download the archive and its checksum from the same release. This example installs v0.1.0 under your user account. [Release files](https://github.com/clonn/muse-ai-cli/releases/tag/v0.1.0)
 
@@ -36,7 +47,7 @@ Download the archive and its checksum from the same release. This example instal
 "$HOME/.local/bin/muse-ai" --version
 ```
 
-To use the short command in zsh, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` and open a new terminal. The binary is ad-hoc signed. Building from source is also available for environments that require a locally built executable.
+The release binary is ad-hoc signed. You can also build it locally.
 
 ### Build from source
 
@@ -50,7 +61,19 @@ swift build -c release
 .build/release/muse-ai --version
 ```
 
-## First window capture
+## What you need at runtime
+
+| Operation | Requirement |
+| --- | --- |
+| Desktop commands, feature catalog and local-service commands | The release executable and macOS 15+. Window capture and UI actions need a logged-in desktop and the relevant macOS permission. Calendar, Reminders and Contacts use their own system grants. |
+| `inspect` and `editor export` | A local copy of Muse.app to inspect or export from. |
+| `markdown render` | The matching editor HTML from Muse 16.1 build 1137910674, either inside the app or exported once. |
+
+The standalone install requires no Homebrew, Xcode, Python, Node.js, Docker or Meta account. We verified the publicly downloaded archive on macOS 15.5 with a system-only PATH and blocked access to Muse.app, Xcode, Command Line Tools, Homebrew and the checkout. Version reporting, permission diagnostics, feature search, app enumeration and calendar permission status worked. All 42 linked libraries/frameworks resolve to macOS system paths. See [technical findings](ANALYSIS.md) for the scope of the desktop tests.
+
+## Usage scenarios
+
+### Capture one window for a bug report
 
 1. Run `muse-ai doctor`. For window capture, enable **Screen Recording** for the requesting process under **System Settings → Privacy & Security**. For UI inspection and interaction, enable **Accessibility**. Reopen the terminal if macOS asks.
 2. Run `muse-ai app list` and copy the PID of an app with an open window.
@@ -61,7 +84,7 @@ muse-ai window list --pid 12345
 muse-ai window capture 67890 ./window.png
 ```
 
-## Interact with an app
+### Fill a draft in an app and verify the result
 
 `ui tree` returns the target app's focused window as a JSON tree. For a writable field, pass its `path` and the top-level `snapshot` from that same response to `ui set`. Read the tree again after each action. If the tree changes before an action, the CLI rejects the stale snapshot.
 
@@ -72,6 +95,15 @@ muse-ai ui tree 12345
 ```
 
 `ui press PID SNAPSHOT ELEMENT_PATH` requests the control's native press action. These commands address accessibility elements directly, so they can work while another app is in front. An app can still bring itself forward in response. A successful action receipt means macOS accepted the request. Inspect the resulting UI to confirm the effect.
+
+### Find upcoming meetings from the terminal
+
+To see the next seven days of events with “review” in the title, check calendar access and run the search. If `read_access` is false, run `muse-ai access request calendar` once and respond to the macOS prompt.
+
+```sh
+muse-ai access status calendar
+muse-ai calendar search "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -v+7d +%Y-%m-%dT%H:%M:%SZ)" "review"
+```
 
 ## Other commands
 
