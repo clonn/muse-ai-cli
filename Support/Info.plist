@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>local.muse-ai-cli</string>
+  <key>CFBundleName</key><string>muse-ai</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>List the calendar events requested in your terminal.</string>
+  <key>NSRemindersFullAccessUsageDescription</key><string>List the reminders requested in your terminal.</string>
+  <key>NSContactsUsageDescription</key><string>Find contacts by the name supplied in your terminal.</string>
+</dict></plist>

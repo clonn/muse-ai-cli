@@ -1,0 +1,71 @@
+{
+  "build": "1137910674",
+  "architecture": "arm64",
+  "meaning": "Selected literals in the native binary. Includes operation and field names, not a public API schema.",
+  "literals": {
+    "computer": [
+      "computer.control",
+      "computer.observe",
+      "computer.session",
+      "screen.snap",
+      "screen.snap.app",
+      "computer.observe.window_id",
+      "computer.control.chord"
+    ],
+    "calendar": [
+      "calendar.list",
+      "calendar.search",
+      "calendar.create",
+      "calendar.update",
+      "calendar.delete",
+      "calendar.events.create",
+      "calendar.events.update",
+      "calendar.events.delete"
+    ],
+    "reminders": [
+      "reminders.list",
+      "reminders.create",
+      "reminders.update",
+      "reminders.complete",
+      "reminders.delete"
+    ],
+    "contacts": [
+      "contacts.search"
+    ],
+    "notes": [
+      "notes.list",
+      "notes.search"
+    ],
+    "files": [
+      "files.subscribe",
+      "files.update_tags",
+      "files.list.query",
+      "files.list.recursive"
+    ],
+    "voice": [
+      "voice.calls.join"
+    ]
+  },
+  "imported_symbols_or_classes": [
+    "AXUIElementCreateApplication",
+    "AXUIElementCopyAttributeValue",
+    "AXUIElementSetAttributeValue",
+    "AXUIElementPerformAction",
+    "CGEventCreateKeyboardEvent",
+    "CGEventPost",
+    "SCScreenshotManager",
+    "SCShareableContent",
+    "SCContentFilter",
+    "WKWebView",
+    "EKEventStore"
+  ],
+  "source_file_labels": [
+    "BrowserNodeScreen.swift",
+    "BrowserRuntime.swift",
+    "MessagesSender.swift",
+    "NotesWriter.swift",
+    "ReminderReader.swift",
+    "ReminderWriter.swift",
+    "SaveFile.swift"
+  ]
+}
