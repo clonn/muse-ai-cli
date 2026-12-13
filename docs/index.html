@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>muse-ai CLI | Desktop commands and installation</title>
+<link rel="alternate" hreflang="en" href="./"><link rel="alternate" hreflang="zh-Hant" href="zh-hant.html"><link rel="stylesheet" href="site.css">
+<body><a class="skip" href="#install">Skip to installation</a><header><a class="brand" href="./">muse-ai / cli</a><nav aria-label="Main navigation">
+<a href="#install">Install</a><a href="#use">Usage</a><a href="zh-hant.html" lang="zh-Hant">繁體中文</a><a href="https://github.com/clonn/muse-ai-cli">GitHub</a></nav></header>
+<main><div class="hero"><div><h1>Work with windows from your terminal.</h1><p>Find a window, inspect its controls, and fill a draft using the accessibility tools built into your desktop.</p>
+<a href="#install">Install muse-ai</a></div><div class="transcript" aria-label="Example terminal output"><code>$ muse-ai window list --pid 412</code><samp>[<br>  { "id": 821, "pid": 412,<br>    "title": "Draft" }<br>]</samp></div></div>
+<div class="guide"><section id="install"><h2>Install or update</h2><p class="meta"><a id="release" href="https://github.com/clonn/muse-ai-cli/releases/latest">Latest release and checksums</a></p>
+<p>Choose your platform. Run the installer again to update, then check the installed version.</p>
+<div class="platforms" hidden><button data-platform="mac" aria-pressed="true">macOS</button><button data-platform="win" aria-pressed="false">Windows</button></div>
+<div id="mac"><h3>macOS</h3><p>Apple Silicon, macOS 15 or later. Run in Terminal.</p><div class="command"><pre><code>curl -fsSL https://github.com/clonn/muse-ai-cli/releases/latest/download/install.sh -o /tmp/muse-ai-install.sh
+/bin/sh /tmp/muse-ai-install.sh
+export PATH=&quot;$HOME/.local/bin:$PATH&quot;
+muse-ai --version</code></pre></div></div>
+<div id="win"><h3>Windows</h3><p id="win-state">See the release assets for the available Windows installer. <a href="https://github.com/clonn/muse-ai-cli/releases/latest">GitHub Releases</a></p><div id="win-command" hidden><p>Windows 11 x64. Open Windows PowerShell. If script execution is restricted, download the ZIP from the release and extract both executables together.</p><div class="command"><pre><code>$installer = Join-Path $env:TEMP &quot;muse-ai-install.ps1&quot;
+Invoke-WebRequest https://github.com/clonn/muse-ai-cli/releases/latest/download/install.ps1 -OutFile $installer
+&amp; $installer</code></pre></div></div></div></section>
+<section id="use"><h2>Capture a window</h2><p>Check permissions and find the target app. Replace 412 with its PID, then replace 821 with the window ID returned by the list command. Choose a new filename.</p><div class="command"><pre><code>muse-ai doctor
+muse-ai app list
+muse-ai window list --pid 412
+muse-ai window capture 821 draft.png</code></pre></div></section>
+<section><h2>Fill a draft in the background</h2><p>Read the tree and copy the snapshot and path of a writable field. Inspect the tree again after the edit to verify it. Some apps bring their own windows forward.</p><div class="command"><pre><code>muse-ai ui tree 412
+muse-ai ui set 412 SNAPSHOT ELEMENT_PATH &quot;Review this draft&quot;
+muse-ai ui tree 412</code></pre></div></section>
+<section><h2>Version history</h2><p>Each release includes its downloads, checksums and changes. Use the guide at the same tag for version-specific commands.</p><a href="https://github.com/clonn/muse-ai-cli/releases">All releases</a> · <a id="manual" href="https://github.com/clonn/muse-ai-cli/blob/main/README.md">Command guide</a></section></div></main>
+<footer><span>muse-ai CLI</span><a href="https://github.com/clonn/muse-ai-cli/issues">Report an issue</a></footer><script defer src="site.js"></script></body></html>
