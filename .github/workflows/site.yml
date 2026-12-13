@@ -3,8 +3,9 @@ on:
   push:
     branches: [main]
     paths: ['docs/**', 'scripts/build-site.py', '.github/workflows/site.yml']
-  release:
-    types: [published]
+  workflow_run:
+    workflows: [Published installers]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pages:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
