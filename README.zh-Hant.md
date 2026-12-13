@@ -1,75 +1,64 @@
 # muse-ai-cli
 
-[English](README.md)
+[安裝與更新首頁](https://clonn.github.io/muse-ai-cli/zh-hant.html) · [English](README.md) · [版本紀錄](https://github.com/clonn/muse-ai-cli/releases)
 
-`muse-ai` 是獨立開發的 macOS 命令列工具。你可以列出正在執行的 App、擷取指定視窗、讀取輔助使用元素樹，以及填入文字或操作按鈕。多數命令輸出 JSON，方便串接腳本。桌面操作直接在本機執行，無須安裝 Muse.app 或登入 Meta 帳號。
+在終端機找出桌面視窗、擷取畫面，或透過系統輔助使用介面將草稿寫入指定欄位。每個發行包都內含 CLI 和同版本的原生輔助程式。只有盤點 Muse.app、匯出其編輯器等特定命令需要原本的 App。
 
-## 安裝
+## 安裝與更新
 
-預編譯版本適用於 **Apple Silicon Mac，需 macOS 15 或更新版本**。
-
-### 快速安裝（僅用 macOS 內建工具）
+**Apple Silicon、macOS 15 以上**。在終端機執行以下指令。更新時再執行一次。將 PATH 那一行加入 shell 設定檔，即可套用至之後開啟的終端機。
 
 ```sh
-curl -fsSL https://github.com/clonn/muse-ai-cli/releases/download/v0.1.0/install.sh | /bin/sh
-"$HOME/.local/bin/muse-ai" doctor
-```
-
-安裝程式會驗證 SHA-256，再把單一執行檔放入 `~/.local/bin`。執行 `export PATH="$HOME/.local/bin:$PATH"` 後，即可直接輸入 `muse-ai`。把同一行加到 `~/.zshrc` 可套用到日後開啟的終端機。[查看安裝腳本](scripts/install.sh)
-
-### 使用 Homebrew
-
-```sh
-brew tap clonn/muse-ai-cli https://github.com/clonn/muse-ai-cli
-brew install clonn/muse-ai-cli/muse-ai
+installer=$(mktemp)
+curl -fsSL https://github.com/clonn/muse-ai-cli/releases/latest/download/install.sh -o "$installer" && /bin/sh "$installer"
+rm -f "$installer"
+export PATH="$HOME/.local/bin:$PATH"
 muse-ai --version
-muse-ai doctor
 ```
 
-### 手動安裝
+使用 Homebrew 時先執行 `brew tap clonn/muse-ai-cli https://github.com/clonn/muse-ai-cli`，再執行 `brew install clonn/muse-ai-cli/muse-ai`。升級用 `brew update && brew upgrade clonn/muse-ai-cli/muse-ai`。
 
-從同一個版本下載壓縮包和校驗碼。以下指令會將 v0.1.0 安裝到目前使用者的目錄。[下載發行檔](https://github.com/clonn/muse-ai-cli/releases/tag/v0.1.0)
+**Windows 11 x64**。在 Windows PowerShell 執行。安裝程式會更新使用者 PATH，其他已開啟的終端機需要重新開啟。
 
-```sh
-(
-  set -eu
-  work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
-  cd "$work"
-  release=https://github.com/clonn/muse-ai-cli/releases/download/v0.1.0
-  curl -fL -O "$release/muse-ai-macos-arm64.tar.gz"
-  curl -fL -O "$release/SHA256SUMS"
-  shasum -a 256 -c SHA256SUMS
-  tar -xzf muse-ai-macos-arm64.tar.gz
-  mkdir -p "$HOME/.local/bin"
-  install -m 755 muse-ai "$HOME/.local/bin/muse-ai"
-)
-"$HOME/.local/bin/muse-ai" --version
+```powershell
+$installer = Join-Path $env:TEMP 'muse-ai-install.ps1'
+Invoke-WebRequest https://github.com/clonn/muse-ai-cli/releases/latest/download/install.ps1 -OutFile $installer
+& $installer
+muse-ai --version
 ```
 
-發行的執行檔採用 ad-hoc 簽署，也可選擇在本機自行編譯。
+若電腦限制執行 PowerShell 腳本，下載 ZIP，用 `Get-FileHash .\muse-ai-windows-x64.zip` 比對 SHA256SUMS，將兩個執行檔解壓至同一個資料夾，在該處執行 `.\muse-ai.exe doctor`。升級時關閉執行中的 CLI，再將新版 ZIP 解壓至相同位置。macOS 可用 `shasum -a 256` 檢查壓縮檔。兩個安裝腳本均內含指定版本的檢查碼。[下載發行檔](https://github.com/clonn/muse-ai-cli/releases/latest)
 
-### 從原始碼編譯
+執行時使用已登入的桌面、支援的瀏覽器和系統內建框架。macOS 支援 Safari、Chrome 或 Edge，讀取瀏覽器需要「輔助使用」權限；Windows 支援 Edge 或 Chrome，原生輔助程式使用系統內建的 .NET Framework。使用發行包無須另裝 Go、Swift、.NET SDK 或 Muse.app。
 
-先安裝 macOS SDK 與 Swift 工具鏈。已在 Swift 6.1.2 驗證。
+## 首次使用與帳號設定
 
-```sh
-git clone https://github.com/clonn/muse-ai-cli.git
-cd muse-ai-cli
-git checkout v0.1.0
-swift build -c release
-.build/release/muse-ai --version
-```
+執行 `muse-ai` 或桌面指令，CLI 會先檢查官方網站是否顯示已登入的聊天輸入框；需要時會開啟瀏覽器。請在瀏覽器完成登入，保持聊天分頁可見。CLI 只記錄瀏覽器識別碼與確認時間，密碼和 Cookie 由瀏覽器保管。本版尚無獨立模型推論或終端機聊天通道。
 
-## 執行時需要什麼
-
-| 操作 | 需求 |
+| 指令 | 用途 |
 | --- | --- |
-| 桌面操作、功能索引與本機服務命令 | 發行的執行檔和 macOS 15 以上。視窗擷取與介面操作需要已登入的桌面及對應系統權限。行事曆、提醒事項、聯絡人各有獨立權限。 |
-| `inspect`、`editor export` | 需要提供本機 Muse.app 作為盤點或匯出的來源。 |
-| `markdown render` | 需要 Muse 16.1 build 1137910674 的編輯器 HTML，可直接使用安裝包內檔案或先匯出的副本。 |
+| `muse-ai auth status` | 檢查目前可見的登入狀態。 |
+| `muse-ai --timeout 60 auth login` | 需要時開啟網站，最多等 60 秒；預設等 180 秒。 |
+| `muse-ai auth logout` | 在官方網站選擇登出，CLI 偵測到登入按鈕後清除本機紀錄。若發生重新導向或按鈕文字不受支援，確認可能逾時。 |
+| `muse-ai auth forget` | 僅刪除本機登入紀錄。 |
+| `muse-ai data clear` | 清除 CLI 的登入、錯誤與回報紀錄。瀏覽器可另外登出。 |
+| `muse-ai doctor` | 顯示平台、原生輔助程式、權限、登入狀態和最近的錯誤代碼。 |
+| `muse-ai doctor --report` | 提交一次診斷問題回報。 |
+| `muse-ai --report-errors app list` | 這次操作失敗時回報。 |
+| `muse-ai --help` | 查看通用指令；平台專屬指令可執行 `muse-ai help native`。 |
 
-獨立安裝方式無須 Homebrew、Xcode、Python、Node.js、Docker 或 Meta 帳號。我們在 macOS 15.5 重新下載公開發行檔，僅提供系統 PATH，並封鎖 Muse.app、Xcode、Command Line Tools、Homebrew 及專案目錄的讀取。版本、權限診斷、功能搜尋、列出 App、查詢行事曆權限皆通過。42 項連結函式庫與框架均來自 macOS 系統路徑。[技術驗證範圍](ANALYSIS.zh-Hant.md)
+GitHub Issue 僅附 CLI 版本、平台、架構與預先定義的錯誤代碼。提供具備 Issue 權限的 GH_TOKEN、GITHUB_TOKEN，或電腦已有 GitHub CLI 登入時，可直接送出；否則會開啟預填草稿，由你檢查後送出。結果會顯示在終端機。本機紀錄位於 `~/Library/Application Support/muse-ai-cli` 或 `%APPDATA%\muse-ai-cli`。
+
+## 串接開發工具
+
+安裝 CLI 後，可將它註冊成 stdio MCP 伺服器。如果使用端讀不到終端機的 PATH，請指定執行檔的完整路徑。
+
+```sh
+codex mcp add muse-ai -- muse-ai mcp
+claude mcp add --transport stdio muse-ai -- muse-ai mcp
+```
+
+提供 `doctor`、`auth_status`、`app_list`、`window_list` 四種 MCP 工具。請先在終端機完成瀏覽器登入，再查詢桌面資訊。專案另附 Codex 與 Claude plugin manifest、MCP 設定及[桌面操作 skill](skills/muse-ai/SKILL.md)。Claude Code 可用 `claude --plugin-dir /path/to/muse-ai-cli` 載入。手動註冊 MCP 與安裝 plugin 擇一即可。
 
 ## 使用情境
 
@@ -124,8 +113,23 @@ muse-ai editor export ./muse-editor.html
 printf '# 你好\n' | muse-ai markdown render - ./muse-editor.html
 ```
 
-## 目前範圍
 
-本版提供桌面及本機系統服務命令。聊天同步測試透過 Chrome 的輔助使用介面操作已登入的 Muse 網頁。直接登入 Muse 帳號、獨立聊天指令及模型推論仍待實作。功能索引也包含在 Muse.app 中觀察到的功能，各項目皆有狀態欄位。[技術分析](ANALYSIS.zh-Hant.md)
+[macOS 安裝包分析](ANALYSIS.zh-Hant.md)
 
-透過 Homebrew 安裝後，可執行 `brew update && brew upgrade clonn/muse-ai-cli/muse-ai` 更新，或以 `brew uninstall clonn/muse-ai-cli/muse-ai` 移除。手動安裝者可移除 `~/.local/bin/muse-ai`。
+## 從原始碼建置
+
+CLI 使用 Go 1.23 以上。macOS 另需 Swift 工具鏈與 macOS 15 SDK，Windows 另需 .NET SDK 與 .NET Framework 4.8 參考組件。同版本的輔助程式與 CLI 須放在相同目錄。
+
+```sh
+swift build -c release
+go build -o .build/muse-ai ./cli
+cp .build/release/muse-ai .build/muse-ai-native-0.2.0
+.build/muse-ai doctor
+```
+
+```powershell
+dotnet build Windows/MuseCli.csproj -c Release
+go build -o muse-ai.exe ./cli
+Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.2.0.exe
+.\muse-ai.exe doctor
+```

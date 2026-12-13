@@ -1,8 +1,11 @@
 package main
 
 import (
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -44,5 +47,34 @@ func TestOwnedState(t *testing.T) {
 	}
 	if validFault("/private/file") != "local_error" {
 		t.Fatal("unsafe report")
+	}
+}
+
+type issueTransport struct{ t *testing.T }
+
+func (tr issueTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.URL.String() != "https://api.github.com/repos/clonn/muse-ai-cli/issues" || req.Method != "POST" {
+		tr.t.Fatal("unexpected issue destination")
+	}
+	body, err := io.ReadAll(req.Body)
+	if err != nil || strings.Contains(string(body), "sensitive-marker") || strings.Contains(string(body), "test-token") {
+		tr.t.Fatal("issue body contained untrusted data")
+	}
+	return &http.Response{StatusCode: 201, Body: io.NopCloser(strings.NewReader(`{"number":12}`))}, nil
+}
+func TestSanitizedIssue(t *testing.T) {
+	dir := t.TempDir()
+	for _, k := range []string{"HOME", "AppData", "XDG_CONFIG_HOME"} {
+		t.Setenv(k, dir)
+	}
+	t.Setenv("GH_TOKEN", "test-token")
+	original := http.DefaultClient
+	http.DefaultClient = &http.Client{Transport: issueTransport{t: t}}
+	defer func() { http.DefaultClient = original }()
+	if report("sensitive-marker", true)["status"] != "created" {
+		t.Fatal("missing issue receipt")
+	}
+	if report("sensitive-marker", true)["status"] != "previously_reported" {
+		t.Fatal("repeated issue")
 	}
 }

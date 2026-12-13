@@ -32,6 +32,7 @@ jobs:
           ./muse-ai-native-0.2.0.exe window list
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./muse-ai.exe data clear
+          ./Tests/windows_desktop.ps1 -Native (Resolve-Path ./muse-ai-native-0.2.0.exe)
       - if: runner.os == 'macOS'
         run: |
           swift build -c release

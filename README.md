@@ -1,75 +1,64 @@
 # muse-ai-cli
 
-[繁體中文](README.zh-Hant.md)
+[Install and update](https://clonn.github.io/muse-ai-cli/) · [繁體中文](README.zh-Hant.md) · [Release history](https://github.com/clonn/muse-ai-cli/releases)
 
-`muse-ai` is an independent macOS command-line tool for working with app windows and accessibility controls. Find a running app, capture one window, read its UI tree, and set a text field or press an accessible button. Most commands return JSON for use in scripts. Desktop operations run locally without Muse.app or a Meta account.
+Inspect a desktop window from the terminal, capture it, or fill a draft using its native accessibility controls. The release includes a CLI and a matching native helper. Both run on your computer. Muse.app is optional for the app-bundle inspection and editor-export commands.
 
-## Install
+## Install and update
 
-The prebuilt release supports **Apple Silicon Macs running macOS 15 or later**.
-
-### Quick install (macOS built-in tools only)
+**macOS 15+ on Apple Silicon**. In Terminal, download and run the installer. Rerun the same commands to update. Add the PATH line to your shell profile for future terminals.
 
 ```sh
-curl -fsSL https://github.com/clonn/muse-ai-cli/releases/download/v0.1.0/install.sh | /bin/sh
-"$HOME/.local/bin/muse-ai" doctor
-```
-
-The installer checks the release's SHA-256 and installs a single executable in `~/.local/bin`. To use the short command immediately, run `export PATH="$HOME/.local/bin:$PATH"`. Add the same line to `~/.zshrc` for new terminals. [Read the installer](scripts/install.sh)
-
-### With Homebrew
-
-```sh
-brew tap clonn/muse-ai-cli https://github.com/clonn/muse-ai-cli
-brew install clonn/muse-ai-cli/muse-ai
+installer=$(mktemp)
+curl -fsSL https://github.com/clonn/muse-ai-cli/releases/latest/download/install.sh -o "$installer" && /bin/sh "$installer"
+rm -f "$installer"
+export PATH="$HOME/.local/bin:$PATH"
 muse-ai --version
-muse-ai doctor
 ```
 
-### Download and verify manually
+Homebrew users can run `brew tap clonn/muse-ai-cli https://github.com/clonn/muse-ai-cli`, then `brew install clonn/muse-ai-cli/muse-ai`. To update, run `brew update && brew upgrade clonn/muse-ai-cli/muse-ai`.
 
-Download the archive and its checksum from the same release. This example installs v0.1.0 under your user account. [Release files](https://github.com/clonn/muse-ai-cli/releases/tag/v0.1.0)
+**Windows 11 x64**. Run in Windows PowerShell. The installer adds its folder to the user PATH. Reopen other terminals to pick up the change.
 
-```sh
-(
-  set -eu
-  work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
-  cd "$work"
-  release=https://github.com/clonn/muse-ai-cli/releases/download/v0.1.0
-  curl -fL -O "$release/muse-ai-macos-arm64.tar.gz"
-  curl -fL -O "$release/SHA256SUMS"
-  shasum -a 256 -c SHA256SUMS
-  tar -xzf muse-ai-macos-arm64.tar.gz
-  mkdir -p "$HOME/.local/bin"
-  install -m 755 muse-ai "$HOME/.local/bin/muse-ai"
-)
-"$HOME/.local/bin/muse-ai" --version
+```powershell
+$installer = Join-Path $env:TEMP 'muse-ai-install.ps1'
+Invoke-WebRequest https://github.com/clonn/muse-ai-cli/releases/latest/download/install.ps1 -OutFile $installer
+& $installer
+muse-ai --version
 ```
 
-The release binary is ad-hoc signed. You can also build it locally.
+If PowerShell script execution is restricted, download the ZIP, compare `Get-FileHash .\muse-ai-windows-x64.zip` with SHA256SUMS and extract both executables into one folder. Run `.\muse-ai.exe doctor` there. To update, extract the new ZIP into the same folder while the CLI is closed. macOS users can verify the tarball with `shasum -a 256`. Both installers pin the archive hash. [Release downloads](https://github.com/clonn/muse-ai-cli/releases/latest)
 
-### Build from source
+Runtime requirements are the built-in OS frameworks, a logged-in desktop and a supported browser. macOS uses Safari, Chrome or Edge and requires Accessibility permission to inspect the browser. Windows uses Edge or Chrome and the built-in .NET Framework. The archives include everything else. Go, Swift and the .NET SDK are build tools only. The executable uses the official browser session for first use.
 
-With the macOS SDK and a Swift toolchain installed (tested with Swift 6.1.2):
+## First run and account settings
 
-```sh
-git clone https://github.com/clonn/muse-ai-cli.git
-cd muse-ai-cli
-git checkout v0.1.0
-swift build -c release
-.build/release/muse-ai --version
-```
+Run `muse-ai` or a desktop command. If a signed-in Muse chat is visible, the CLI continues. Otherwise it opens the official site when needed. Complete sign-in in your browser and leave the chat tab selected. The CLI recognizes the chat field on an HTTPS muse.ai document. The local receipt contains the browser identifier and the time of verification. Credentials and cookies stay with the browser. This release has no standalone model inference or terminal chat transport.
 
-## What you need at runtime
-
-| Operation | Requirement |
+| Command | Behavior |
 | --- | --- |
-| Desktop commands, feature catalog and local-service commands | The release executable and macOS 15+. Window capture and UI actions need a logged-in desktop and the relevant macOS permission. Calendar, Reminders and Contacts use their own system grants. |
-| `inspect` and `editor export` | A local copy of Muse.app to inspect or export from. |
-| `markdown render` | The matching editor HTML from Muse 16.1 build 1137910674, either inside the app or exported once. |
+| `muse-ai auth status` | Observe the current browser state, including when the site or chat is unavailable. |
+| `muse-ai --timeout 60 auth login` | Open the site if needed and wait up to 60 seconds for the chat. The default is 180 seconds. |
+| `muse-ai auth logout` | Choose Log out on the official site. Wait for its sign-in control to appear before forgetting the receipt. If the site redirects or uses an unrecognized label, verification can time out. |
+| `muse-ai auth forget` | Remove the local browser receipt. |
+| `muse-ai data clear` | Remove CLI-owned session, error and report receipts. Browser sign-out is separate. |
+| `muse-ai doctor` | Show the OS, helper, permissions, visible sign-in state and latest CLI error code. |
+| `muse-ai doctor --report` | Submit a diagnostic issue. |
+| `muse-ai --report-errors app list` | Report a failure of this invocation. |
+| `muse-ai --help` | List common commands. Use `muse-ai help native` for platform commands. |
 
-The standalone install requires no Homebrew, Xcode, Python, Node.js, Docker or Meta account. We verified the publicly downloaded archive on macOS 15.5 with a system-only PATH and blocked access to Muse.app, Xcode, Command Line Tools, Homebrew and the checkout. Version reporting, permission diagnostics, feature search, app enumeration and calendar permission status worked. All 42 linked libraries/frameworks resolve to macOS system paths. See [technical findings](ANALYSIS.md) for the scope of the desktop tests.
+Issue reports contain only the CLI version, OS/architecture and a predefined diagnostic code. With an issue-capable GH_TOKEN, GITHUB_TOKEN or an existing GitHub CLI login, the CLI submits to this repository. Otherwise it opens a prefilled GitHub draft for you to review and submit. The CLI prints the resulting status. Local data lives in `~/Library/Application Support/muse-ai-cli` or `%APPDATA%\muse-ai-cli`.
+
+## Agent integrations
+
+Register the stdio MCP server after installing the CLI. Use the full executable path if your host does not inherit the terminal PATH.
+
+```sh
+codex mcp add muse-ai -- muse-ai mcp
+claude mcp add --transport stdio muse-ai -- muse-ai mcp
+```
+
+The MCP tools are `doctor`, `auth_status`, `app_list` and `window_list`. Complete the browser login from Terminal before requesting desktop data. The repository also ships Codex and Claude plugin manifests, a project MCP configuration and a [desktop usage skill](skills/muse-ai/SKILL.md). To load it as a local Claude Code plugin, run `claude --plugin-dir /path/to/muse-ai-cli`. Use either plugin loading or manual MCP registration to avoid duplicate entries.
 
 ## Usage scenarios
 
@@ -124,8 +113,23 @@ muse-ai editor export ./muse-editor.html
 printf '# Hello\n' | muse-ai markdown render - ./muse-editor.html
 ```
 
-## Scope
 
-This release provides desktop and local-service commands. Chat synchronization was tested by operating the signed-in Muse website through Chrome's accessibility interface. Direct Muse account login, a standalone chat command, and model inference are outside this release. The feature catalog also describes capabilities observed in Muse.app, with a status field for each entry. [Technical findings](ANALYSIS.md)
+[macOS bundle analysis](ANALYSIS.md)
 
-For Homebrew installs, upgrade with `brew update && brew upgrade clonn/muse-ai-cli/muse-ai` and uninstall with `brew uninstall clonn/muse-ai-cli/muse-ai`. For a manual install, remove `~/.local/bin/muse-ai`.
+## Build from source
+
+Install Go 1.23+ for the CLI. On macOS, build the helper with the Swift toolchain and macOS 15 SDK. On Windows, use the .NET SDK with .NET Framework 4.8 reference assemblies. Keep the matching helper next to the Go executable.
+
+```sh
+swift build -c release
+go build -o .build/muse-ai ./cli
+cp .build/release/muse-ai .build/muse-ai-native-0.2.0
+.build/muse-ai doctor
+```
+
+```powershell
+dotnet build Windows/MuseCli.csproj -c Release
+go build -o muse-ai.exe ./cli
+Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.2.0.exe
+.\muse-ai.exe doctor
+```

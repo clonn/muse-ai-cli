@@ -1,0 +1,33 @@
+name: Published installers
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - if: runner.os == 'macOS'
+        env:
+          MUSE_AI_BIN_DIR: ${{ runner.temp }}/muse-bin
+        run: |
+          curl -fsSL https://github.com/clonn/muse-ai-cli/releases/latest/download/install.sh -o "$RUNNER_TEMP/install.sh"
+          /bin/sh "$RUNNER_TEMP/install.sh"
+          /bin/sh "$RUNNER_TEMP/install.sh"
+          "$MUSE_AI_BIN_DIR/muse-ai" doctor | python3 -c 'import json,sys; assert json.load(sys.stdin)["native_helper"]=="ready"'
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $script = Join-Path $env:RUNNER_TEMP 'install.ps1'
+          Invoke-WebRequest https://github.com/clonn/muse-ai-cli/releases/latest/download/install.ps1 -OutFile $script -UseBasicParsing
+          $bin = Join-Path $env:RUNNER_TEMP 'muse-bin'
+          & $script -BinDir $bin
+          & $script -BinDir $bin
+          $doctor = & (Join-Path $bin 'muse-ai.exe') doctor | ConvertFrom-Json
+          if ($doctor.native_helper -ne 'ready' -or !$doctor.ui_automation) { throw 'Windows helper unavailable' }
