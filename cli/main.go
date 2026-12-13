@@ -15,6 +15,8 @@ import (
 
 const version = "0.2.0"
 const help = `muse-ai [--timeout SECONDS] [--report-errors] COMMAND
+  prompt [--key-file FILE] "QUESTION" | prompt -
+  video assemble --output FILE.avi [--seconds 2] FRAME.png ...
   image generate --output FILE.png [--key-file FILE] "PROMPT"
   auth status | login | logout | forget
   data clear
@@ -206,6 +208,21 @@ func doctor(ctx context.Context) fields {
 func run(args []string, timeout time.Duration) error {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
+	if len(args) > 0 && args[0] == "prompt" {
+		answer, e := prompt(ctx, args[1:], modelClient())
+		if e != nil {
+			return e
+		}
+		fmt.Println(answer)
+		return nil
+	}
+	if len(args) >= 2 && args[0] == "video" && args[1] == "assemble" {
+		receipt, e := assemble(args[2:])
+		if e != nil {
+			return e
+		}
+		return write(receipt)
+	}
 	if len(args) == 3 && args[0] == "image" && args[1] == "generate" && args[2] == "--help" {
 		fmt.Println(`muse-ai image generate --output FILE.png [--size WIDTHxHEIGHT] [--key-file FILE] "PROMPT"`)
 		return nil

@@ -18,7 +18,7 @@ const repoURL = "https://github.com/clonn/muse-ai-cli"
 
 func validFault(code string) string {
 	switch code {
-	case "image_auth_required", "image_key_file", "image_response", "image_output", "image_network", "image_service", "native_unavailable", "native_response", "browser_unavailable", "accessibility_required", "auth_timeout", "desktop_command_failed", "invalid_arguments", "diagnostic_report":
+	case "prompt_service", "video_input", "video_output", "image_auth_required", "image_key_file", "image_response", "image_output", "image_network", "image_service", "native_unavailable", "native_response", "browser_unavailable", "accessibility_required", "auth_timeout", "desktop_command_failed", "invalid_arguments", "diagnostic_report":
 		return code
 	}
 	return "local_error"

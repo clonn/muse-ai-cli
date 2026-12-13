@@ -17,7 +17,7 @@ muse-ai --version</code></pre></div></div>
 <div id="win"><h3>Windows</h3><p id="win-state" >請查看發行檔案，確認此版本提供 Windows 安裝程式。 <a href="https://github.com/clonn/muse-ai-cli/releases/latest">GitHub Releases</a></p><div id="win-command" hidden><p>適用於 Windows 11 x64。開啟 Windows PowerShell。如果系統限制執行腳本，可從發行頁下載 ZIP 並將兩個執行檔一起解壓縮。</p><div class="command"><pre><code>$installer = Join-Path $env:TEMP &quot;muse-ai-install.ps1&quot;
 Invoke-WebRequest https://github.com/clonn/muse-ai-cli/releases/latest/download/install.ps1 -OutFile $installer
 &amp; $installer</code></pre></div></div></div></section>
-<section id="account"><h2>首次登入</h2><p>從 v0.2.0 起，執行 muse-ai auth login 後，在瀏覽器完成登入並保持聊天分頁可見。可用 doctor 檢查權限、用 auth status 查看瀏覽器狀態。</p><div class="command"><pre><code>muse-ai auth login
+<section><h2>輸入第一句 prompt</h2><p>將 Meta 專案金鑰設到 MODEL_API_KEY，在引號內輸入問題，就能在終端機讀到回答。也可以請它寫一則 LINE 短文，檢查草稿後再到指定社群傳送。 <a href="https://dev.meta.ai/docs/authentication">取得專案金鑰</a></p><div class="command"><pre><code>muse-ai prompt &quot;Write a short welcome for our developer group.&quot;</code></pre></div></section><section id="account"><h2>首次登入</h2><p>從 v0.2.0 起，執行 muse-ai auth login 後，在瀏覽器完成登入並保持聊天分頁可見。可用 doctor 檢查權限、用 auth status 查看瀏覽器狀態。</p><div class="command"><pre><code>muse-ai auth login
 muse-ai auth status
 muse-ai doctor</code></pre></div></section>
 <section id="use"><h2>擷取指定視窗</h2><p>先檢查權限並找到目標程式。將 412 換成它的 PID，再將 821 換成查詢傳回的視窗 ID。請選用新的檔名。</p><div class="command"><pre><code>muse-ai doctor
@@ -28,5 +28,5 @@ muse-ai window capture 821 draft.png</code></pre></div></section>
 muse-ai ui set 412 SNAPSHOT ELEMENT_PATH &quot;Review this draft&quot;
 muse-ai ui tree 412</code></pre></div></section>
 <section><h2>在終端機產圖</h2><p>使用 v0.2.0，將 Meta Model API 專案金鑰放在 MODEL_API_KEY，即可直接送出提示詞並儲存 PNG。此指令無須開啟 Muse.app 或瀏覽器，成功生成會使用專案計費。</p><div class="command"><pre><code>muse-ai image generate --output guide.png &quot;Muse at a desktop terminal&quot;</code></pre></div></section>
-<section><h2>版本紀錄</h2><p>每個版本的發行頁都有下載、檢查碼及變更說明。查詢特定版本的指令時，請使用相同標籤的指南。</p><a href="https://github.com/clonn/muse-ai-cli/releases">所有版本</a> · <a id="manual" href="https://github.com/clonn/muse-ai-cli/blob/v0.1.0/README.zh-Hant.md">指令指南</a></section></div></main>
+<section><h2>將截圖做成短片</h2><p>下載兩張畫面，在本機執行以下指令，即可產生四秒影片。 <a download href="images/mac-window.png">第一張</a> · <a download href="images/mac-draft.png">第二張</a> · <a download href="images/draft-review.avi">影片成品</a></p><div class="command"><pre><code>muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.png</code></pre></div></section><section><h2>版本紀錄</h2><p>每個版本的發行頁都有下載、檢查碼及變更說明。查詢特定版本的指令時，請使用相同標籤的指南。</p><a href="https://github.com/clonn/muse-ai-cli/releases">所有版本</a> · <a id="manual" href="https://github.com/clonn/muse-ai-cli/blob/v0.1.0/README.zh-Hant.md">指令指南</a></section></div></main>
 <footer><span>muse-ai CLI</span><a href="https://github.com/clonn/muse-ai-cli/issues">回報問題</a></footer><script defer src="site.js"></script></body></html>

@@ -134,7 +134,7 @@ func generateImage(ctx context.Context, args []string, client *http.Client) (fie
 	return fields{"model": imageModel, "path": *out, "width": size.Width, "height": size.Height, "bytes": len(data)}, nil
 }
 func imageCommand(ctx context.Context, args []string) error {
-	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	client := modelClient()
 	result, e := generateImage(ctx, args, client)
 	if e != nil {
 		return e

@@ -27,6 +27,8 @@ jobs:
           ./muse-ai.exe --version
           $doctor = ./muse-ai.exe doctor | ConvertFrom-Json
           if ($doctor.native_helper -ne 'ready' -or !$doctor.ui_automation) { throw 'Invalid doctor response' }
+          $clip = ./muse-ai.exe video assemble --output CI.avi docs/images/mac-window.png docs/images/mac-draft.png | ConvertFrom-Json
+          if ($clip.frames -ne 2 -or $clip.seconds -ne 4) { throw "Unexpected video result" }
           ./muse-ai.exe auth status
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./muse-ai-native-0.2.0.exe window list
@@ -39,6 +41,7 @@ jobs:
           go build -o .build/muse-ai ./cli
           cp .build/release/muse-ai .build/muse-ai-native-0.2.0
           .build/muse-ai --version
+          .build/muse-ai video assemble --output .build/test.avi docs/images/mac-window.png docs/images/mac-draft.png
           .build/muse-ai doctor | python3 -c 'import sys,json; assert json.load(sys.stdin)["native_helper"]=="ready"'
       - run: python scripts/build-site.py
       - run: git diff --exit-code -- docs

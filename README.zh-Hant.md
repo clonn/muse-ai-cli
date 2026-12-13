@@ -6,6 +6,50 @@
 
 ## 使用情境
 
+### 從第一句 prompt 開始
+
+依下方說明安裝 CLI。要請 Muse 回答問題或產圖，先建立 Meta Model API 專案金鑰，在目前的終端機設定。出現提示時貼上金鑰，畫面會隱藏輸入；使用費由該專案負擔。本機合成影片可直接使用，無須帳號。[取得專案金鑰](https://dev.meta.ai/docs/authentication)
+
+macOS 終端機（zsh）：
+
+```sh
+read -rs 'MODEL_API_KEY?Meta project key: '; export MODEL_API_KEY; echo
+```
+
+Windows PowerShell：
+
+```powershell
+$env:MODEL_API_KEY = [Net.NetworkCredential]::new('', (Read-Host 'Meta project key' -AsSecureString)).Password
+```
+
+```sh
+muse-ai prompt "用繁體中文寫兩句歡迎詞，給剛加入開發者社群的朋友。"
+```
+
+回答會顯示在終端機。每次執行都是獨立請求。想把草稿存起來，可用新的檔名，例如 `muse-ai prompt "寫一則聚會邀請" > invitation.txt`；`muse-ai prompt -` 可從標準輸入讀取。[官方文字 API](https://dev.meta.ai/docs/cookbook/quickstart-chat-completions)
+
+### 從終端機請 Muse 產生 PNG
+
+先將 Meta Model API 專案金鑰設在 `MODEL_API_KEY`，再於任一平台執行以下指令。CLI 直接呼叫官方服務，驗證回傳的 PNG 後才寫入。這個命令可獨立運作，無須瀏覽器、Muse.app 或原生輔助程式。也可以用 `--key-file` 指定私人金鑰檔或放在 `~/.config/muse-ai-cli/model-api-key`（macOS 權限 600）。網頁登入與專案 API 金鑰是兩套憑證。Meta 對成功產生的圖片計費。[官方產圖文件](https://dev.meta.ai/docs/image-generation)
+
+```sh
+muse-ai image generate --output guide.png --size 1792x1024 "Muse 吉祥物正在終端機操作桌面視窗"
+```
+
+### 將兩張截圖做成短片
+
+準備兩張尺寸相同的截圖，或下載下方範例。這個指令會在本機輸出一段四秒的無聲 MJPEG AVI，每張圖停留兩秒。輸出時請選用新的檔名。需要分鏡時可先執行 `muse-ai prompt "替桌面操作示範寫兩個鏡頭的分鏡"`。本版可將提供的畫面合成影片，尚無文字直接生成動態影像的模型指令。
+
+```sh
+muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.png
+```
+
+[第一張畫面](docs/images/mac-window.png) · [第二張畫面](docs/images/mac-draft.png) · [實際輸出的四秒短片](docs/images/draft-review.avi)
+
+### 在 LINE 社群發一則短文
+
+執行 `muse-ai prompt "幫我寫一段 80 字以內的 LINE 社群短文，邀請大家分享第一個 CLI 作品。"`。打開目標社群，以 `muse-ai ui tree PID` 找到輸入欄，照下方範例用 `ui set` 放入已檢查過的短文。重新讀取畫面，確認社群名稱與草稿。如果該版本的 LINE 有提供可操作的傳送按鈕，準備好時執行 `muse-ai ui press PID FRESH_SNAPSHOT SEND_PATH`，再確認短文已出現在對話裡。單獨執行 prompt 只會產生文字。
+
 ### 回報問題時只擷取一個視窗
 
 1. 執行 `muse-ai doctor`。擷取視窗需要在「系統設定 → 隱私權與安全性」中，為要求權限的程序開啟「螢幕錄製」。讀取和操作介面元素需要「輔助使用」。若 macOS 提示，請重新開啟終端機。
@@ -45,14 +89,6 @@ muse-ai calendar search "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -v+7d +%Y-%m
 ![測試 Mac 的行事曆權限檢查，當時尚未開放讀取](docs/images/mac-calendar-access.png)
 
 上述截圖使用獨立的 macOS 原生示範視窗，畫面中的指令輸出來自實際執行。每次執行的 PID、視窗 ID 與元件路徑可能不同。
-
-### 從終端機請 Muse 產生 PNG
-
-先將 Meta Model API 專案金鑰設在 `MODEL_API_KEY`，再於任一平台執行以下指令。CLI 直接呼叫官方服務，驗證回傳的 PNG 後才寫入。這個命令可獨立運作，無須瀏覽器、Muse.app 或原生輔助程式。也可以用 `--key-file` 指定私人金鑰檔或放在 `~/.config/muse-ai-cli/model-api-key`（macOS 權限 600）。網頁登入與專案 API 金鑰是兩套憑證。Meta 對成功產生的圖片計費。[官方產圖文件](https://dev.meta.ai/docs/image-generation)
-
-```sh
-muse-ai image generate --output guide.png --size 1792x1024 "Muse 吉祥物正在終端機操作桌面視窗"
-```
 
 ## 什麼時候用 CLI，什麼時候用 Muse.app？
 

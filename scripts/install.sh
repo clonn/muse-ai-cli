@@ -5,7 +5,7 @@ set -eu
 main() {
     version=0.2.0
     archive=muse-ai-macos-arm64.tar.gz
-    checksum=59f9bc5497b1b79ee3bb29fabf6e8dbefd593c0d86d540ab944121f853e5b846
+    checksum=dcb82ce41cc21ba57d65c814b4d68f9f72d0a50787a13b476a36afcbec9e31e1
     url="https://github.com/clonn/muse-ai-cli/releases/download/v$version/$archive"
 
     if [ "$(/usr/bin/uname -s)" != Darwin ] || [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" != 1 ]; then

@@ -6,6 +6,50 @@ Inspect a desktop window from the terminal, capture it, or fill a draft using it
 
 ## Usage scenarios
 
+### Start with one prompt
+
+Install the CLI using the instructions below. To ask Muse a question or generate an image, create a Meta Model API project key and set it in the current terminal. Paste the key at the hidden prompt. The project pays for API use. Local video assembly works immediately without an account. [Project keys](https://dev.meta.ai/docs/authentication)
+
+macOS Terminal (zsh):
+
+```sh
+read -rs 'MODEL_API_KEY?Meta project key: '; export MODEL_API_KEY; echo
+```
+
+Windows PowerShell:
+
+```powershell
+$env:MODEL_API_KEY = [Net.NetworkCredential]::new('', (Read-Host 'Meta project key' -AsSecureString)).Password
+```
+
+```sh
+muse-ai prompt "Write a friendly two-sentence welcome for a developers group."
+```
+
+Read the answer in your terminal. Each prompt starts a fresh request. To keep a draft, redirect output to a new file, for example `muse-ai prompt "Write a short meetup invitation." > invitation.txt`. Use `muse-ai prompt -` to read from standard input. [Official text API](https://dev.meta.ai/docs/cookbook/quickstart-chat-completions)
+
+### Generate a PNG with Muse Image
+
+With a Meta Model API project key available in `MODEL_API_KEY`, run this command in either shell. It calls the official service directly and validates the returned PNG before saving. The command works independently of the native helper, browser and Muse.app. You can also pass a private key file with `--key-file` or keep it at `~/.config/muse-ai-cli/model-api-key` (mode 600 on macOS). Browser sign-in and project API credentials are separate. Meta bills successful image generations. [Meta Image API guide](https://dev.meta.ai/docs/image-generation)
+
+```sh
+muse-ai image generate --output guide.png --size 1792x1024 "The Muse mascot using a terminal to edit a desktop window"
+```
+
+### Turn screenshots into a short video
+
+Capture two equal-size windows or download the two example PNGs below. This local command turns them into a silent, four-second MJPEG AVI. Use a new filename each time. For a video idea, first use `muse-ai prompt "Write a two-shot storyboard for a desktop demo."` This version assembles supplied frames and has no text-to-video model command.
+
+```sh
+muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.png
+```
+
+[First frame](docs/images/mac-window.png) · [Second frame](docs/images/mac-draft.png) · [Actual four-second video](docs/images/draft-review.avi)
+
+### Draft a LINE community post
+
+Run `muse-ai prompt "Draft a 50-word LINE community post inviting developers to share their first CLI demo."` Open the intended chat, use `muse-ai ui tree PID` to find its editor, and put the reviewed text into it with `ui set` as shown below. Read the tree again to verify the group and draft. If the app exposes its Send button, use `muse-ai ui press PID FRESH_SNAPSHOT SEND_PATH` when ready and verify the posted message in the conversation. Control availability varies by LINE version. The prompt by itself only produces text.
+
 ### Capture one window for a bug report
 
 1. Run `muse-ai doctor`. For window capture, enable **Screen Recording** for the requesting process under **System Settings → Privacy & Security**. For UI inspection and interaction, enable **Accessibility**. Reopen the terminal if macOS asks.
@@ -45,14 +89,6 @@ muse-ai calendar search "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -v+7d +%Y-%m
 ![Checking Calendar access before searching, with read access disabled on the test Mac](docs/images/mac-calendar-access.png)
 
 The screenshots use an isolated native Mac sample window that displays the real command output. PID, window ID and element paths vary between runs.
-
-### Generate a PNG with Muse Image
-
-With a Meta Model API project key available in `MODEL_API_KEY`, run this command in either shell. It calls the official service directly and validates the returned PNG before saving. The command works independently of the native helper, browser and Muse.app. You can also pass a private key file with `--key-file` or keep it at `~/.config/muse-ai-cli/model-api-key` (mode 600 on macOS). Browser sign-in and project API credentials are separate. Meta bills successful image generations. [Meta Image API guide](https://dev.meta.ai/docs/image-generation)
-
-```sh
-muse-ai image generate --output guide.png --size 1792x1024 "The Muse mascot using a terminal to edit a desktop window"
-```
 
 ## When to use the CLI or Muse.app
 
