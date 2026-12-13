@@ -1,1 +1,1 @@
-{"assets":[{"name":"install.sh"},{"name":"muse-ai-macos-arm64.tar.gz"},{"name":"SHA256SUMS"}],"tag_name":"v0.1.0"}
+{"assets":[{"name":"install.ps1"},{"name":"install.sh"},{"name":"muse-ai-macos-arm64.tar.gz"},{"name":"muse-ai-windows-x64.zip"},{"name":"SHA256SUMS"}],"tag_name":"v0.2.0"}
