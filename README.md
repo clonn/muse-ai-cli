@@ -4,6 +4,69 @@
 
 Inspect a desktop window from the terminal, capture it, or fill a draft using its native accessibility controls. The release includes a CLI and a matching native helper. Both run on your computer. Muse.app is optional for the app-bundle inspection and editor-export commands.
 
+## Usage scenarios
+
+### Capture one window for a bug report
+
+1. Run `muse-ai doctor`. For window capture, enable **Screen Recording** for the requesting process under **System Settings → Privacy & Security**. For UI inspection and interaction, enable **Accessibility**. Reopen the terminal if macOS asks.
+2. Run `muse-ai app list` and copy the PID of an app with an open window.
+3. List that app's windows and capture just one. Replace the example IDs with the ones returned on your Mac. Choose a new output filename.
+
+```sh
+muse-ai window list --pid 12345
+muse-ai window capture 67890 ./window.png
+```
+
+![A captured Mac sample window showing the window-list result](docs/images/mac-window.png)
+
+### Fill a draft in an app and verify the result
+
+`ui tree` returns the target app's focused window as a JSON tree. For a writable field, pass its `path` and the top-level `snapshot` from that same response to `ui set`. Read the tree again after each action. If the tree changes before an action, the CLI rejects the stale snapshot.
+
+```sh
+muse-ai ui tree 12345
+muse-ai ui set 12345 SNAPSHOT ELEMENT_PATH "Review this draft"
+muse-ai ui tree 12345
+```
+
+`ui press PID SNAPSHOT ELEMENT_PATH` requests the control's native press action. These commands address accessibility elements directly, so they can work while another app is in front. An app can still bring itself forward in response. A successful action receipt means macOS accepted the request. Inspect the resulting UI to confirm the effect.
+
+![Release review field after the edit, with the actual CLI receipt and read-back below](docs/images/mac-draft.png)
+
+### Find upcoming meetings from the terminal
+
+To see the next seven days of events with “review” in the title, check calendar access and run the search. If `read_access` is false, run `muse-ai access request calendar` once and respond to the macOS prompt.
+
+```sh
+muse-ai access status calendar
+muse-ai calendar search "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -v+7d +%Y-%m-%dT%H:%M:%SZ)" "review"
+```
+
+![Checking Calendar access before searching, with read access disabled on the test Mac](docs/images/mac-calendar-access.png)
+
+The screenshots use an isolated native Mac sample window that displays the real command output. PID, window ID and element paths vary between runs.
+
+### Generate a PNG with Muse Image
+
+With a Meta Model API project key available in `MODEL_API_KEY`, run this command in either shell. It calls the official service directly and validates the returned PNG before saving. The command works independently of the native helper, browser and Muse.app. You can also pass a private key file with `--key-file` or keep it at `~/.config/muse-ai-cli/model-api-key` (mode 600 on macOS). Browser sign-in and project API credentials are separate. Meta bills successful image generations. [Meta Image API guide](https://dev.meta.ai/docs/image-generation)
+
+```sh
+muse-ai image generate --output guide.png --size 1792x1024 "The Muse mascot using a terminal to edit a desktop window"
+```
+
+## When to use the CLI or Muse.app
+
+| You want to… | Working with muse-ai CLI | Working with Muse.app for Mac |
+| --- | --- | --- |
+| Repeat an exact window operation | Save the command in a script, select a PID and verify the JSON result. | Describe the task in the conversation and review its result. |
+| Work on a draft in another app | Write to an accessible field while your pointer stays where it is. Check the new value before sending. | Use the chat interface when you want the agent to decide the steps with you. |
+| Generate an image | Supply one prompt and output filename to the Model API. Reuse the command on macOS or Windows. | Generate and review the image in your personal conversation. |
+| Continue a conversation or review hosted work | The current CLI exposes local tools and the image endpoint. | Use the native app for conversation history, hosted tasks and approvals. |
+
+![About panel on the Mac app examined for this guide](docs/images/muse-about.png)
+
+![Cropped message composer in the native Muse Mac app](docs/images/muse-composer.png)
+
 ## Install and update
 
 **macOS 15+ on Apple Silicon**. In Terminal, download and run the installer. Rerun the same commands to update. Add the PATH line to your shell profile for future terminals.
@@ -33,7 +96,7 @@ Runtime requirements are the built-in OS frameworks, a logged-in desktop and a s
 
 ## First run and account settings
 
-Run `muse-ai` or a desktop command. If a signed-in Muse chat is visible, the CLI continues. Otherwise it opens the official site when needed. Complete sign-in in your browser and leave the chat tab selected. The CLI recognizes the chat field on an HTTPS muse.ai document. The local receipt contains the browser identifier and the time of verification. Credentials and cookies stay with the browser. This release has no standalone model inference or terminal chat transport.
+Run `muse-ai` or a desktop command. If a signed-in Muse chat is visible, the CLI continues. Otherwise it opens the official site when needed. Complete sign-in in your browser and leave the chat tab selected. The CLI recognizes the chat field on an HTTPS muse.ai document. The local receipt contains the browser identifier and the time of verification. Credentials and cookies stay with the browser. For images, use the project-key command above. Personal text chat still uses the Muse client.
 
 | Command | Behavior |
 | --- | --- |
@@ -59,40 +122,6 @@ claude mcp add --transport stdio muse-ai -- muse-ai mcp
 ```
 
 The MCP tools are `doctor`, `auth_status`, `app_list` and `window_list`. Complete the browser login from Terminal before requesting desktop data. The repository also ships Codex and Claude plugin manifests, a project MCP configuration and a [desktop usage skill](skills/muse-ai/SKILL.md). To load it as a local Claude Code plugin, run `claude --plugin-dir /path/to/muse-ai-cli`. Use either plugin loading or manual MCP registration to avoid duplicate entries.
-
-## Usage scenarios
-
-### Capture one window for a bug report
-
-1. Run `muse-ai doctor`. For window capture, enable **Screen Recording** for the requesting process under **System Settings → Privacy & Security**. For UI inspection and interaction, enable **Accessibility**. Reopen the terminal if macOS asks.
-2. Run `muse-ai app list` and copy the PID of an app with an open window.
-3. List that app's windows and capture just one. Replace the example IDs with the ones returned on your Mac. Choose a new output filename.
-
-```sh
-muse-ai window list --pid 12345
-muse-ai window capture 67890 ./window.png
-```
-
-### Fill a draft in an app and verify the result
-
-`ui tree` returns the target app's focused window as a JSON tree. For a writable field, pass its `path` and the top-level `snapshot` from that same response to `ui set`. Read the tree again after each action. If the tree changes before an action, the CLI rejects the stale snapshot.
-
-```sh
-muse-ai ui tree 12345
-muse-ai ui set 12345 SNAPSHOT ELEMENT_PATH "Review this draft"
-muse-ai ui tree 12345
-```
-
-`ui press PID SNAPSHOT ELEMENT_PATH` requests the control's native press action. These commands address accessibility elements directly, so they can work while another app is in front. An app can still bring itself forward in response. A successful action receipt means macOS accepted the request. Inspect the resulting UI to confirm the effect.
-
-### Find upcoming meetings from the terminal
-
-To see the next seven days of events with “review” in the title, check calendar access and run the search. If `read_access` is false, run `muse-ai access request calendar` once and respond to the macOS prompt.
-
-```sh
-muse-ai access status calendar
-muse-ai calendar search "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -v+7d +%Y-%m-%dT%H:%M:%SZ)" "review"
-```
 
 ## Other commands
 

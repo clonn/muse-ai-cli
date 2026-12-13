@@ -15,6 +15,7 @@ import (
 
 const version = "0.2.0"
 const help = `muse-ai [--timeout SECONDS] [--report-errors] COMMAND
+  image generate --output FILE.png [--key-file FILE] "PROMPT"
   auth status | login | logout | forget
   data clear
   doctor [--report]
@@ -205,6 +206,13 @@ func doctor(ctx context.Context) fields {
 func run(args []string, timeout time.Duration) error {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
+	if len(args) == 3 && args[0] == "image" && args[1] == "generate" && args[2] == "--help" {
+		fmt.Println(`muse-ai image generate --output FILE.png [--size WIDTHxHEIGHT] [--key-file FILE] "PROMPT"`)
+		return nil
+	}
+	if len(args) >= 2 && args[0] == "image" && args[1] == "generate" {
+		return imageCommand(ctx, args[2:])
+	}
 	command := strings.Join(args, " ")
 	// Quoted command names must never alias a multi-argument form.
 	if len(args) > 0 && strings.ContainsAny(args[0], " \t\n") {

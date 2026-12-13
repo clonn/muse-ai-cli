@@ -21,6 +21,7 @@ for zh in (False, True):
     windows = '$installer = Join-Path $env:TEMP "muse-ai-install.ps1"\nInvoke-WebRequest '+repo+'/releases/latest/download/install.ps1 -OutFile $installer\n& $installer'
     example_0 = command('muse-ai doctor\nmuse-ai app list\nmuse-ai window list --pid 412\nmuse-ai window capture 821 draft.png')
     example_1 = command('muse-ai ui tree 412\nmuse-ai ui set 412 SNAPSHOT ELEMENT_PATH "Review this draft"\nmuse-ai ui tree 412')
+    image_cmd = command('muse-ai image generate --output guide.png "Muse at a desktop terminal"')
     account = command("muse-ai auth login\nmuse-ai auth status\nmuse-ai doctor")
     content = f'''<!doctype html>
 <html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -29,7 +30,7 @@ for zh in (False, True):
 <body><a class="skip" href="#install">{t('Skip to installation','跳至安裝')}</a><header><a class="brand" href="./">muse-ai / cli</a><nav aria-label="{t('Main navigation','主選單')}">
 <a href="#install">{t('Install','安裝')}</a><a href="#use">{t('Usage','用法')}</a><a href="{t('zh-hant.html','./')}" lang="{t('zh-Hant','en')}">{t('繁體中文','English')}</a><a href="{repo}">GitHub</a></nav></header>
 <main><div class="hero"><div><h1>{t('Work with windows from your terminal.','在終端機操作桌面視窗。')}</h1><p>{t('Find a window, inspect its controls, and fill a draft using the accessibility tools built into your desktop.','用系統內建的輔助使用介面找到視窗、查看控制項，再將草稿填入指定欄位。')}</p>
-<a href="#install">{t('Install muse-ai','安裝 muse-ai')}</a></div><div class="transcript" aria-label="{t('Example terminal output','終端機輸出範例')}"><code>$ muse-ai window list --pid 412</code><samp>[<br>  {{ "id": 821, "pid": 412,<br>    "title": "Draft" }}<br>]</samp></div></div>
+<a href="#install">{t('Install muse-ai','安裝 muse-ai')}</a></div><figure class="hero-shot"><img src="images/mac-draft.png" width="720" height="408" alt="{t('Edited draft field and the real command receipt from a native Mac sample window','Mac 原生示範視窗中的草稿欄位、CLI 回執與讀回結果')}"></figure></div>
 <div class="guide"><section id="install"><h2>{t('Install or update','安裝或更新')}</h2><p class="meta"><a id="release" href="{repo}/releases/tag/{tag}">{tag} {t('release notes and downloads','發行說明與下載')}</a></p>
 <p>{t('Choose your platform. Run the installer again to update, then check the installed version.','選擇你的平台。更新時再執行一次安裝程式，然後檢查版本。')}</p>
 <div class="platforms" hidden><button data-platform="mac" aria-pressed="true">macOS</button><button data-platform="win" aria-pressed="false">Windows</button></div>
@@ -38,6 +39,7 @@ for zh in (False, True):
 <section id="account"><h2>{t('First run and sign-in','首次登入')}</h2><p>{t('Starting with v0.2.0, run muse-ai auth login and complete sign-in in your browser. Keep the Muse chat visible. Use doctor to check permissions or auth status to check the browser session.','從 v0.2.0 起，執行 muse-ai auth login 後，在瀏覽器完成登入並保持聊天分頁可見。可用 doctor 檢查權限、用 auth status 查看瀏覽器狀態。')}</p>{account}</section>
 <section id="use"><h2>{t('Capture a window','擷取指定視窗')}</h2><p>{t('Check permissions and find the target app. Replace 412 with its PID, then replace 821 with the window ID returned by the list command. Choose a new filename.','先檢查權限並找到目標程式。將 412 換成它的 PID，再將 821 換成查詢傳回的視窗 ID。請選用新的檔名。')}</p>{example_0}</section>
 <section><h2>{t('Fill a draft in the background','在背景填入草稿')}</h2><p>{t('Read the tree and copy the snapshot and path of a writable field. Inspect the tree again after the edit to verify it. Some apps bring their own windows forward.','讀取元件樹，複製當次 snapshot 與可寫入欄位的 path。填入後再讀一次以確認結果。部分 App 會自行將視窗帶到前景。')}</p>{example_1}</section>
+<section><h2>{t('Generate an image from the terminal','在終端機產圖')}</h2><p>{t('With v0.2.0 and a Meta Model API project key in MODEL_API_KEY, you can send a prompt and save a PNG directly. This command runs without Muse.app or a browser. Successful generations use your project billing.','使用 v0.2.0，將 Meta Model API 專案金鑰放在 MODEL_API_KEY，即可直接送出提示詞並儲存 PNG。此指令無須開啟 Muse.app 或瀏覽器，成功生成會使用專案計費。')}</p>{image_cmd}</section>
 <section><h2>{t('Version history','版本紀錄')}</h2><p>{t('Each release includes its downloads, checksums and changes. Use the guide at the same tag for version-specific commands.','每個版本的發行頁都有下載、檢查碼及變更說明。查詢特定版本的指令時，請使用相同標籤的指南。')}</p><a href="{repo}/releases">{t('All releases','所有版本')}</a> · <a id="manual" href="{repo}/blob/{tag}/{t('README.md','README.zh-Hant.md')}">{t('Command guide','指令指南')}</a></section></div></main>
 <footer><span>muse-ai CLI</span><a href="{repo}/issues">{t('Report an issue','回報問題')}</a></footer><script defer src="site.js"></script></body></html>'''
     (root/'docs'/t('index.html','zh-hant.html')).write_bytes(content.encode('utf-8'))

@@ -5,7 +5,7 @@
 <body><a class="skip" href="#install">跳至安裝</a><header><a class="brand" href="./">muse-ai / cli</a><nav aria-label="主選單">
 <a href="#install">安裝</a><a href="#use">用法</a><a href="./" lang="en">English</a><a href="https://github.com/clonn/muse-ai-cli">GitHub</a></nav></header>
 <main><div class="hero"><div><h1>在終端機操作桌面視窗。</h1><p>用系統內建的輔助使用介面找到視窗、查看控制項，再將草稿填入指定欄位。</p>
-<a href="#install">安裝 muse-ai</a></div><div class="transcript" aria-label="終端機輸出範例"><code>$ muse-ai window list --pid 412</code><samp>[<br>  { "id": 821, "pid": 412,<br>    "title": "Draft" }<br>]</samp></div></div>
+<a href="#install">安裝 muse-ai</a></div><figure class="hero-shot"><img src="images/mac-draft.png" width="720" height="408" alt="Mac 原生示範視窗中的草稿欄位、CLI 回執與讀回結果"></figure></div>
 <div class="guide"><section id="install"><h2>安裝或更新</h2><p class="meta"><a id="release" href="https://github.com/clonn/muse-ai-cli/releases/tag/v0.1.0">v0.1.0 發行說明與下載</a></p>
 <p>選擇你的平台。更新時再執行一次安裝程式，然後檢查版本。</p>
 <div class="platforms" hidden><button data-platform="mac" aria-pressed="true">macOS</button><button data-platform="win" aria-pressed="false">Windows</button></div>
@@ -27,5 +27,6 @@ muse-ai window capture 821 draft.png</code></pre></div></section>
 <section><h2>在背景填入草稿</h2><p>讀取元件樹，複製當次 snapshot 與可寫入欄位的 path。填入後再讀一次以確認結果。部分 App 會自行將視窗帶到前景。</p><div class="command"><pre><code>muse-ai ui tree 412
 muse-ai ui set 412 SNAPSHOT ELEMENT_PATH &quot;Review this draft&quot;
 muse-ai ui tree 412</code></pre></div></section>
+<section><h2>在終端機產圖</h2><p>使用 v0.2.0，將 Meta Model API 專案金鑰放在 MODEL_API_KEY，即可直接送出提示詞並儲存 PNG。此指令無須開啟 Muse.app 或瀏覽器，成功生成會使用專案計費。</p><div class="command"><pre><code>muse-ai image generate --output guide.png &quot;Muse at a desktop terminal&quot;</code></pre></div></section>
 <section><h2>版本紀錄</h2><p>每個版本的發行頁都有下載、檢查碼及變更說明。查詢特定版本的指令時，請使用相同標籤的指南。</p><a href="https://github.com/clonn/muse-ai-cli/releases">所有版本</a> · <a id="manual" href="https://github.com/clonn/muse-ai-cli/blob/v0.1.0/README.zh-Hant.md">指令指南</a></section></div></main>
 <footer><span>muse-ai CLI</span><a href="https://github.com/clonn/muse-ai-cli/issues">回報問題</a></footer><script defer src="site.js"></script></body></html>

@@ -4,6 +4,69 @@
 
 在終端機找出桌面視窗、擷取畫面，或透過系統輔助使用介面將草稿寫入指定欄位。每個發行包都內含 CLI 和同版本的原生輔助程式。只有盤點 Muse.app、匯出其編輯器等特定命令需要原本的 App。
 
+## 使用情境
+
+### 回報問題時只擷取一個視窗
+
+1. 執行 `muse-ai doctor`。擷取視窗需要在「系統設定 → 隱私權與安全性」中，為要求權限的程序開啟「螢幕錄製」。讀取和操作介面元素需要「輔助使用」。若 macOS 提示，請重新開啟終端機。
+2. 執行 `muse-ai app list`，找到已有視窗的 App 並複製其 PID。
+3. 列出該 App 的視窗，再擷取其中一個。請將以下 PID 和視窗 ID 換成你的查詢結果，並選擇尚未存在的輸出檔名。
+
+```sh
+muse-ai window list --pid 12345
+muse-ai window capture 67890 ./window.png
+```
+
+![實際擷取的 Mac 示範視窗，列出指定程式的視窗 ID](docs/images/mac-window.png)
+
+### 在 App 填入草稿並確認結果
+
+`ui tree` 以 JSON 傳回目標 App 中具有焦點的視窗。若要填寫文字欄位，請將同一次回應頂層的 `snapshot` 及欄位的 `path` 傳給 `ui set`。每次操作後可重新讀取元素樹。若畫面在執行前已改變，CLI 會拒絕使用過期快照。
+
+```sh
+muse-ai ui tree 12345
+muse-ai ui set 12345 SNAPSHOT ELEMENT_PATH "請校閱這份草稿"
+muse-ai ui tree 12345
+```
+
+`ui press PID SNAPSHOT ELEMENT_PATH` 會請指定元件執行原生按下動作。這些命令直接操作輔助使用元素，其他 App 在前景時也可能執行。部分 App 會在回應操作時自行切到前景。收到成功回應代表 macOS 已接受要求，可再次讀取畫面核對結果。
+
+![實際寫入後的草稿欄位，以及 CLI 回執和讀回的值](docs/images/mac-draft.png)
+
+### 在終端機查看未來一週的會議
+
+以下命令會搜尋未來七天內標題包含「review」的行事曆事件。若查詢權限傳回 `read_access: false`，先執行一次 `muse-ai access request calendar` 並回應 macOS 的權限提示。
+
+```sh
+muse-ai access status calendar
+muse-ai calendar search "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -v+7d +%Y-%m-%dT%H:%M:%SZ)" "review"
+```
+
+![測試 Mac 的行事曆權限檢查，當時尚未開放讀取](docs/images/mac-calendar-access.png)
+
+上述截圖使用獨立的 macOS 原生示範視窗，畫面中的指令輸出來自實際執行。每次執行的 PID、視窗 ID 與元件路徑可能不同。
+
+### 從終端機請 Muse 產生 PNG
+
+先將 Meta Model API 專案金鑰設在 `MODEL_API_KEY`，再於任一平台執行以下指令。CLI 直接呼叫官方服務，驗證回傳的 PNG 後才寫入。這個命令可獨立運作，無須瀏覽器、Muse.app 或原生輔助程式。也可以用 `--key-file` 指定私人金鑰檔或放在 `~/.config/muse-ai-cli/model-api-key`（macOS 權限 600）。網頁登入與專案 API 金鑰是兩套憑證。Meta 對成功產生的圖片計費。[官方產圖文件](https://dev.meta.ai/docs/image-generation)
+
+```sh
+muse-ai image generate --output guide.png --size 1792x1024 "Muse 吉祥物正在終端機操作桌面視窗"
+```
+
+## 什麼時候用 CLI，什麼時候用 Muse.app？
+
+| 使用情境 | muse-ai CLI | Mac 版 Muse.app |
+| --- | --- | --- |
+| 重複相同的視窗操作 | 指令可以寫入腳本、指定 PID，並以 JSON 驗證每一步。 | 在對話中描述目的，再檢查代理完成的結果。 |
+| 在其他 App 填草稿 | 定位可寫入欄位、填值後讀回確認，可保留滑鼠位置。 | 想和代理一起決定操作步驟時，可以直接對話。 |
+| 產生圖片 | 指定提示詞與輸出檔名，透過 Model API 取得 PNG；同一指令可在 Mac、Windows 重用。 | 在個人對話裡生成和查看圖片。 |
+| 接續聊天、審核雲端工作 | 本版提供本機操作與產圖端點。 | 原生 App 可接續對話、查看代辦的雲端工作與核准事項。 |
+
+![本次分析的 Mac 版 Muse 關於視窗](docs/images/muse-about.png)
+
+![Mac 版 Muse 原生對話輸入列的局部實拍](docs/images/muse-composer.png)
+
 ## 安裝與更新
 
 **Apple Silicon、macOS 15 以上**。在終端機執行以下指令。更新時再執行一次。將 PATH 那一行加入 shell 設定檔，即可套用至之後開啟的終端機。
@@ -33,7 +96,7 @@ muse-ai --version
 
 ## 首次使用與帳號設定
 
-執行 `muse-ai` 或桌面指令，CLI 會先檢查官方網站是否顯示已登入的聊天輸入框；需要時會開啟瀏覽器。請在瀏覽器完成登入，保持聊天分頁可見。CLI 只記錄瀏覽器識別碼與確認時間，密碼和 Cookie 由瀏覽器保管。本版尚無獨立模型推論或終端機聊天通道。
+執行 `muse-ai` 或桌面指令，CLI 會先檢查官方網站是否顯示已登入的聊天輸入框；需要時會開啟瀏覽器。請在瀏覽器完成登入，保持聊天分頁可見。CLI 只記錄瀏覽器識別碼與確認時間，密碼和 Cookie 由瀏覽器保管。產圖可使用上面的專案金鑰指令。個人文字對話目前仍需使用 Muse 用戶端。
 
 | 指令 | 用途 |
 | --- | --- |
@@ -59,40 +122,6 @@ claude mcp add --transport stdio muse-ai -- muse-ai mcp
 ```
 
 提供 `doctor`、`auth_status`、`app_list`、`window_list` 四種 MCP 工具。請先在終端機完成瀏覽器登入，再查詢桌面資訊。專案另附 Codex 與 Claude plugin manifest、MCP 設定及[桌面操作 skill](skills/muse-ai/SKILL.md)。Claude Code 可用 `claude --plugin-dir /path/to/muse-ai-cli` 載入。手動註冊 MCP 與安裝 plugin 擇一即可。
-
-## 使用情境
-
-### 回報問題時只擷取一個視窗
-
-1. 執行 `muse-ai doctor`。擷取視窗需要在「系統設定 → 隱私權與安全性」中，為要求權限的程序開啟「螢幕錄製」。讀取和操作介面元素需要「輔助使用」。若 macOS 提示，請重新開啟終端機。
-2. 執行 `muse-ai app list`，找到已有視窗的 App 並複製其 PID。
-3. 列出該 App 的視窗，再擷取其中一個。請將以下 PID 和視窗 ID 換成你的查詢結果，並選擇尚未存在的輸出檔名。
-
-```sh
-muse-ai window list --pid 12345
-muse-ai window capture 67890 ./window.png
-```
-
-### 在 App 填入草稿並確認結果
-
-`ui tree` 以 JSON 傳回目標 App 中具有焦點的視窗。若要填寫文字欄位，請將同一次回應頂層的 `snapshot` 及欄位的 `path` 傳給 `ui set`。每次操作後可重新讀取元素樹。若畫面在執行前已改變，CLI 會拒絕使用過期快照。
-
-```sh
-muse-ai ui tree 12345
-muse-ai ui set 12345 SNAPSHOT ELEMENT_PATH "請校閱這份草稿"
-muse-ai ui tree 12345
-```
-
-`ui press PID SNAPSHOT ELEMENT_PATH` 會請指定元件執行原生按下動作。這些命令直接操作輔助使用元素，其他 App 在前景時也可能執行。部分 App 會在回應操作時自行切到前景。收到成功回應代表 macOS 已接受要求，可再次讀取畫面核對結果。
-
-### 在終端機查看未來一週的會議
-
-以下命令會搜尋未來七天內標題包含「review」的行事曆事件。若查詢權限傳回 `read_access: false`，先執行一次 `muse-ai access request calendar` 並回應 macOS 的權限提示。
-
-```sh
-muse-ai access status calendar
-muse-ai calendar search "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -v+7d +%Y-%m-%dT%H:%M:%SZ)" "review"
-```
 
 ## 其他命令
 

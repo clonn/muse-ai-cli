@@ -29,3 +29,11 @@ The inventory covers 307 regular files and eight symbolic links. It includes fil
 The feature catalog groups the findings into 21 product areas. Each entry has an implementation status and a source hint. Use `muse-ai features` to browse them. Cloud-side tasks, shared spaces, connectors and memories depend on the user's hosted agent and service state. Meta describes this environment as a persistent virtual machine. [Meta's Muse architecture](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse)
 
 Two related implementations informed the investigation. REA's native UI tools address an existing window and apply accessibility actions, while Peekaboo provides CLI and MCP interfaces for Mac desktop automation. The current package builds directly against Apple's frameworks. [REA native UI investigation](https://github.com/morluto/rea/blob/57fb885602b99388366fd3a55d2c0dbf3ac12ac3/docs/guides/native/native-investigation.md) · [Peekaboo](https://github.com/openclaw/Peekaboo)
+
+## v0.2.0 image and desktop checks
+
+The installed Muse 16.1 app displayed a generated image in its conversation after a prompt was submitted through the website. The native composer exposed a combined accessibility button for the input and attachments. Pressing it opened the file picker, which was dismissed. The observation does not establish a usable native image submission interface.
+
+The independent CLI image command sends one request to the documented Muse Image endpoint using a developer project key. Tests exercise the official request shape, decode a PNG, reject corrupted data and permission errors, and preserve an existing output. Live successful project-key generation was pending at publication. The web-generated image is excluded from the CLI examples. [Image endpoint](https://dev.meta.ai/docs/image-generation) · [Image tests](cli/image_test.go)
+
+The screenshots at the top of the README show an isolated native sample window on macOS. The CLI read the window list, captured the window, wrote a draft, and read back its value. The Windows runner repeated capture, field editing and a button press against an owned WinForms window. [Windows fixture](Tests/windows_desktop.ps1)

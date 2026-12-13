@@ -94,3 +94,11 @@ printf '# 本機測試\n\n**粗體**\n' | .build/release/muse-ai markdown render
 - **REA 的 `reverse-engineer-anything` 與 `rea-tool-design`。** 前者教既有 agent 選用已安裝的分析工具；後者適合參考工具輸入、部分成功、錯誤與重試契約。值得沿用的原則是同一個工具核心同時供 CLI、MCP 使用，並從 MCP 實際列出的 tools 判斷能力。[主 skill](https://github.com/morluto/rea/blob/57fb885602b99388366fd3a55d2c0dbf3ac12ac3/.agents/skills/reverse-engineer-anything/SKILL.md) · [工具設計 skill](https://github.com/morluto/rea/blob/57fb885602b99388366fd3a55d2c0dbf3ac12ac3/.agents/skills/rea-tool-design/SKILL.md)
 - **Peekaboo 的上游 `peekaboo` skill。** 已核對 v4.9.12 的原始文件：它教 agent 如何取得視窗 ID、讀當前 snapshot、用元素 ID 操作，再重新觀察。該版本提供 macOS 15+ 的原生 CLI 及本機 stdio MCP；官方亦分開發佈 menu-bar App 和 arm64/x86_64 CLI。快速驗證可採用預編譯 CLI。發行包所附相容性 dylib 需保留。技能檔是操作指引，產品安裝流程仍需提供真正的執行檔與 macOS 權限診斷。[上游 skill](https://github.com/openclaw/Peekaboo/blob/v4.9.12/skills/peekaboo/SKILL.md) · [發行資產](https://github.com/openclaw/Peekaboo/releases/tag/v4.9.12) · [權限說明](https://github.com/openclaw/Peekaboo/blob/v4.9.12/docs/permissions.md)
 - **最小整合。** 在 Muse Code 的 MCP 設定中將本機 server 的 command 指向 Peekaboo 的執行檔，args 使用 `["mcp"]`，transport 使用 stdio。由同一個 Muse Code 會話調用檔案工具、shell 和桌面工具，Peekaboo 使用確定目標的操作模式。首個驗收以 TextEdit 中可讀回的唯一文字核對結果。需分別驗證純 CLI 的權限歸屬、安裝依賴和兩端工具協商。本輪沒有啟動該整合。[上游 MCP 契約](https://github.com/openclaw/Peekaboo/blob/v4.9.12/docs/MCP.md)
+
+## v0.2.0 產圖與桌面測試
+
+由網頁送出的產圖要求，結果出現在 Muse 16.1 的原生對話。原生輸入列透過輔助使用介面呈現為單一按鈕，同時包含輸入和附件；測試按下時開啟檔案選擇器，隨後已取消。這次觀察不足以建立可用的原生送圖指令。
+
+獨立 CLI 使用開發者專案金鑰向官方 Muse Image 端點送出單次請求。測試涵蓋請求格式、PNG 解碼、毀損資料、權限錯誤與避免覆寫檔案。發佈時仍待專案金鑰完成線上成功驗證。網頁產生的圖片沒有作為 CLI 產圖範例。[官方端點](https://dev.meta.ai/docs/image-generation) · [產圖測試](cli/image_test.go)
+
+README 的實拍來自獨立 macOS 示範視窗，包含列出並擷取指定視窗、寫入草稿及讀回驗證。Windows runner 亦對測試用 WinForms 視窗完成擷取、填值和按鈕操作。[Windows 測試程式](Tests/windows_desktop.ps1)
