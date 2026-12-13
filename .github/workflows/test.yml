@@ -1,0 +1,42 @@
+name: Platform checks
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - run: go test ./cli
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet build Windows/MuseCli.csproj -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          go build -o muse-ai.exe ./cli
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.2.0.exe
+          ./muse-ai.exe --version
+          $doctor = ./muse-ai.exe doctor | ConvertFrom-Json
+          if ($doctor.native_helper -ne 'ready' -or !$doctor.ui_automation) { throw 'Invalid doctor response' }
+          ./muse-ai.exe auth status
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./muse-ai-native-0.2.0.exe window list
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./muse-ai.exe data clear
+      - if: runner.os == 'macOS'
+        run: |
+          swift build -c release
+          go build -o .build/muse-ai ./cli
+          cp .build/release/muse-ai .build/muse-ai-native-0.2.0
+          .build/muse-ai --version
+          .build/muse-ai doctor | python3 -c 'import sys,json; assert json.load(sys.stdin)["native_helper"]=="ready"'
+      - run: python scripts/build-site.py
+      - run: git diff --exit-code -- docs

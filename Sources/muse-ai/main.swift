@@ -10,7 +10,7 @@ struct CLIError: LocalizedError {
     var errorDescription: String? { message }
 }
 
-let version = "0.1.0"
+let version = "0.2.0"
 
 let usage = """
 muse-ai --version
@@ -203,7 +203,11 @@ func desktop(_ args: [String]) async throws {
 @MainActor
 func run(_ args: [String]) async throws {
     if args == ["--version"] { print("muse-ai " + version); return }
-    if args.isEmpty || args == ["--help"] || args == ["help"] { print(usage); return }
+    if args == ["--help"] || args == ["help"] { print(usage); return }
+    if args.count == 3, args[0] == "browser", ["open","probe"].contains(args[1]) {
+        try await browserCommand(args[1], preferred: args[2]); return
+    }
+    if args.isEmpty { print(usage); return }
     if args == ["doctor"] {
         try json(["accessibility": AXIsProcessTrusted(), "screen_recording": CGPreflightScreenCaptureAccess(),
                   "requires_muse_app_for_desktop_commands": false])
