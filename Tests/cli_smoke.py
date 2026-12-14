@@ -32,6 +32,15 @@ def check_cli(executable, expected_version, root):
     version = version_line.split()[1]
     if expected_version:
         assert version == expected_version, (version, expected_version)
+    if tuple(map(int, version.split("."))) >= (0, 3, 0):
+        # With redirected stdin, login must fail promptly instead of opening a
+        # browser, consuming a piped secret or replacing an existing key.
+        login_file = state / "model-login.json"
+        run("login", stdin="fixture-key\n", success=False)
+        assert not login_file.exists()
+        login_file.write_text(json.dumps("fixture-key"))
+        run("logout")
+        assert not login_file.exists()
     doctor = json.loads(run("doctor"))
     assert doctor["version"] == version and doctor["native_helper"] == "ready"
     status = json.loads(run("auth", "status"))

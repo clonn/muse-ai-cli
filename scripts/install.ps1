@@ -6,8 +6,8 @@ $build = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion')
 if (![Environment]::Is64BitOperatingSystem -or [int]$build -lt 22000) {
     throw 'This release supports Windows 11 x64 or later.'
 }
-$version = '0.2.0'
-$checksum = 'b8e22ea110dbc1fce8c30ac8b42347c1fcf66a024c1b62aa1c39223a864e3c57'
+$version = '0.3.0'
+$checksum = '09099d85c0e90efeaa597b3033890cd1e2387da61a391f336bcc0a2c536ab472'
 $archive = 'muse-ai-windows-x64.zip'
 $helper = "muse-ai-native-$version.exe"
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -35,5 +35,5 @@ try {
         [Environment]::SetEnvironmentVariable('Path', ((([string]$userPath).TrimEnd(';') + ';' + $BinDir).TrimStart(';')), 'User')
     }
     if ($BinDir -notin ($env:Path -split ';')) { $env:Path += ";$BinDir" }
-    Write-Output "Installed muse-ai $version in $BinDir. Run muse-ai doctor."
+    Write-Output "Installed muse-ai $version in $BinDir. Run muse-ai login."
 } finally { Remove-Item -LiteralPath $temp -Recurse -Force }

@@ -1,11 +1,11 @@
 #!/bin/sh
-# Install the v0.2.0 Apple Silicon release using only tools included in macOS.
+# Install the v0.3.0 Apple Silicon release using only tools included in macOS.
 set -eu
 
 main() {
-    version=0.2.0
+    version=0.3.0
     archive=muse-ai-macos-arm64.tar.gz
-    checksum=dcb82ce41cc21ba57d65c814b4d68f9f72d0a50787a13b476a36afcbec9e31e1
+    checksum=c46ca3073f41eacdf5a9a363d82121aafb33af9b90ba40d91bfb0a3b1f6c51c4
     url="https://github.com/clonn/muse-ai-cli/releases/download/v$version/$archive"
 
     if [ "$(/usr/bin/uname -s)" != Darwin ] || [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" != 1 ]; then
@@ -42,6 +42,20 @@ main() {
     /bin/mv -f "$pending" "$bin_dir/muse-ai"
     pending=
     printf 'Installed %s/muse-ai\n' "$bin_dir"
+    if [ -z "${MUSE_AI_BIN_DIR:-}" ] && [ "${SHELL##*/}" = zsh ]; then
+        case ":${PATH:-}:" in
+            *":$bin_dir:"*) ;;
+            *)
+                profile="${ZDOTDIR:-$HOME}/.zshrc"
+                path_line='export PATH="$HOME/.local/bin:$PATH"'
+                if ! /usr/bin/grep -Fqx "$path_line" "$profile" 2>/dev/null; then
+                    printf '\n%s\n' "$path_line" >> "$profile"
+                fi
+                echo "Open a new Terminal tab to use muse-ai."
+                ;;
+        esac
+    fi
+    printf 'Connect your account: "%s/muse-ai" login\n' "$bin_dir"
 }
 
 main "$@"

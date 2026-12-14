@@ -13,8 +13,9 @@ import (
 	"time"
 )
 
-const version = "0.2.0"
+const version = "0.3.0"
 const help = `muse-ai [--timeout SECONDS] [--report-errors] COMMAND
+  login | logout                connect or forget the Model API key
   prompt [--key-file FILE] "QUESTION" | prompt -
   video assemble --output FILE.avi [--seconds 2] FRAME.png ...
   image generate --output FILE.png [--key-file FILE] "PROMPT"
@@ -236,6 +237,14 @@ func run(args []string, timeout time.Duration) error {
 		return failure("invalid_arguments", "Invalid command name. Run muse-ai --help.")
 	}
 	switch command {
+	case "login":
+		return login(timeout)
+	case "logout":
+		if e := remove(loginFile); e != nil {
+			return e
+		}
+		fmt.Println("Removed the CLI-saved Model API key. Environment variables and manually supplied key files are managed separately.")
+		return nil
 	case "--version", "version":
 		fmt.Println("muse-ai " + version)
 		return nil
@@ -254,7 +263,7 @@ func run(args []string, timeout time.Duration) error {
 		}
 		return write(fields{"forgotten": true})
 	case "data clear":
-		if e := remove("session.json", "error.json", "reported.json"); e != nil {
+		if e := remove("session.json", "error.json", "reported.json", loginFile); e != nil {
 			return e
 		}
 		return write(fields{"local_data_cleared": true})
