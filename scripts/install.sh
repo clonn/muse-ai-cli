@@ -42,7 +42,8 @@ main() {
     /bin/mv -f "$pending" "$bin_dir/muse-ai"
     pending=
     printf 'Installed %s/muse-ai\n' "$bin_dir"
-    if [ -z "${MUSE_AI_BIN_DIR:-}" ] && [ "${SHELL##*/}" = zsh ]; then
+    user_shell=${SHELL:-}
+    if [ -z "${MUSE_AI_BIN_DIR:-}" ] && [ "${user_shell##*/}" = zsh ]; then
         case ":${PATH:-}:" in
             *":$bin_dir:"*) ;;
             *)
