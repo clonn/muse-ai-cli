@@ -1,5 +1,13 @@
 name: Platform checks
-on: [push, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live_models:
+        description: Run one billable text request and one image request on main (requires MODEL_API_KEY)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -9,39 +17,61 @@ jobs:
       matrix:
         os: [windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25.x'
           cache: false
-      - run: go test ./cli
-      - if: runner.os == 'Windows'
+      - run: go vet ./...
+      - run: go test -count=1 -v ./...
+      - name: Build Windows CLI and exercise the native desktop fixture
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           dotnet build Windows/MuseCli.csproj -c Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           go build -o muse-ai.exe ./cli
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.2.0.exe
-          ./muse-ai.exe --version
-          $doctor = ./muse-ai.exe doctor | ConvertFrom-Json
-          if ($doctor.native_helper -ne 'ready' -or !$doctor.ui_automation) { throw 'Invalid doctor response' }
-          $clip = ./muse-ai.exe video assemble --output CI.avi docs/images/mac-window.png docs/images/mac-draft.png | ConvertFrom-Json
-          if ($clip.frames -ne 2 -or $clip.seconds -ne 4) { throw "Unexpected video result" }
-          ./muse-ai.exe auth status
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          ./muse-ai-native-0.2.0.exe window list
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          ./muse-ai.exe data clear
-          ./Tests/windows_desktop.ps1 -Native (Resolve-Path ./muse-ai-native-0.2.0.exe)
-      - if: runner.os == 'macOS'
+          $version = (./muse-ai.exe --version).Split(' ')[1]
+          $native = "./muse-ai-native-$version.exe"
+          Copy-Item Windows/bin/Release/net48/muse-ai.exe $native
+          ./Tests/windows_desktop.ps1 -Native (Resolve-Path $native)
+          "CLI_PATH=$PWD/muse-ai.exe" >> $env:GITHUB_ENV
+      - name: Build macOS CLI and check desktop permissions
+        if: runner.os == 'macOS'
         run: |
           swift build -c release
           go build -o .build/muse-ai ./cli
-          cp .build/release/muse-ai .build/muse-ai-native-0.2.0
-          .build/muse-ai --version
-          .build/muse-ai video assemble --output .build/test.avi docs/images/mac-window.png docs/images/mac-draft.png
-          .build/muse-ai doctor | python3 -c 'import sys,json; assert json.load(sys.stdin)["native_helper"]=="ready"'
+          version=$(.build/muse-ai --version)
+          native=".build/muse-ai-native-${version#muse-ai }"
+          cp .build/release/muse-ai "$native"
+          echo "CLI_PATH=$PWD/.build/muse-ai" >> "$GITHUB_ENV"
+          grants=$("$native" doctor | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["accessibility"] and d["screen_recording"])')
+          if [ "$grants" = True ]; then
+            python3 Tests/desktop_smoke.py "$native"
+          else
+            echo 'Native Mac UI fixture skipped: Accessibility and Screen Recording grants are required.' | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Check the built CLI through its public commands
+        shell: bash
+        run: python Tests/cli_smoke.py "$CLI_PATH"
+      - name: Verify live Meta text and image responses
+        if: runner.os == 'macOS' && github.event_name == 'workflow_dispatch' && inputs.live_models
+        env:
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then echo "Run live model checks from main."; exit 1; fi
+          if [ -z "$MODEL_API_KEY" ]; then echo "Set the MODEL_API_KEY Actions secret to run this check."; exit 1; fi
+          "$CLI_PATH" prompt 'Reply with the single word ready.' > "$RUNNER_TEMP/reply.txt"
+          python3 -c 'import pathlib,sys; assert pathlib.Path(sys.argv[1]).read_text().strip()' "$RUNNER_TEMP/reply.txt"
+          "$CLI_PATH" image generate --output "$RUNNER_TEMP/live-test.png" "A solid blue circle on white"
+          sips -s format jpeg "$RUNNER_TEMP/live-test.png" --out "$RUNNER_TEMP/live-test.jpg"
+          test -s "$RUNNER_TEMP/live-test.jpg"
       - run: python scripts/build-site.py
       - run: git diff --exit-code -- docs
+  published-installers:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    uses: ./.github/workflows/release-check.yml

@@ -198,3 +198,7 @@ go build -o muse-ai.exe ./cli
 Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.2.0.exe
 .\muse-ai.exe doctor
 ```
+
+## 重新執行測試
+
+推送或開啟 PR 時，GitHub 會測試 macOS 和 Windows 的原始碼建置。要連同最新公開版一起下載、重複安裝及測試，在 **Actions → Platform checks → Run workflow** 選 `main`，或執行 `gh workflow run test.yml --ref main`。預設測試無須 Meta 金鑰。勾選 `live_models` 才會使用儲存庫的 `MODEL_API_KEY` Actions secret，送出一次計費文字請求和一次計費產圖請求。[查看測試紀錄](https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml)

@@ -3,31 +3,56 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.select.outputs.tag }}
+    steps:
+      - name: Select the published release once for both installers
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          tag="$TAG"
+          if [ -z "$tag" ]; then tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name); fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Testing $tag" >> "$GITHUB_STEP_SUMMARY"
   install:
+    needs: release
     strategy:
       fail-fast: false
       matrix:
         os: [macos-15, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      TAG: ${{ needs.release.outputs.tag }}
     steps:
-      - if: runner.os == 'macOS'
+      - uses: actions/checkout@v4
+      - name: Install and reinstall on macOS
+        if: runner.os == 'macOS'
         env:
           MUSE_AI_BIN_DIR: ${{ runner.temp }}/muse-bin
         run: |
-          curl -fsSL https://github.com/clonn/muse-ai-cli/releases/latest/download/install.sh -o "$RUNNER_TEMP/install.sh"
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/install.sh" -o "$RUNNER_TEMP/install.sh"
           /bin/sh "$RUNNER_TEMP/install.sh"
           /bin/sh "$RUNNER_TEMP/install.sh"
-          "$MUSE_AI_BIN_DIR/muse-ai" doctor | python3 -c 'import json,sys; assert json.load(sys.stdin)["native_helper"]=="ready"'
-      - if: runner.os == 'Windows'
+          echo "CLI_PATH=$MUSE_AI_BIN_DIR/muse-ai" >> "$GITHUB_ENV"
+      - name: Install and reinstall on Windows
+        if: runner.os == 'Windows'
         shell: powershell
         run: |
           $script = Join-Path $env:RUNNER_TEMP 'install.ps1'
-          Invoke-WebRequest https://github.com/clonn/muse-ai-cli/releases/latest/download/install.ps1 -OutFile $script -UseBasicParsing
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/install.ps1" -OutFile $script -UseBasicParsing
           $bin = Join-Path $env:RUNNER_TEMP 'muse-bin'
           & $script -BinDir $bin
           & $script -BinDir $bin
-          $doctor = & (Join-Path $bin 'muse-ai.exe') doctor | ConvertFrom-Json
-          if ($doctor.native_helper -ne 'ready' -or !$doctor.ui_automation) { throw 'Windows helper unavailable' }
+          "CLI_PATH=$(Join-Path $bin 'muse-ai.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Verify the installed version and run public CLI scenarios
+        shell: bash
+        run: python Tests/cli_smoke.py "$CLI_PATH" --expected-version "${TAG#v}"

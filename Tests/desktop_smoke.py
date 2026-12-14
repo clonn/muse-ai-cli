@@ -29,8 +29,7 @@ button.frame = NSRect(x: 16, y: 25, width: 160, height: 32)
 window.contentView!.addSubview(field)
 window.contentView!.addSubview(button)
 app.finishLaunching()
-window.makeKeyAndOrderFront(nil)
-app.activate(ignoringOtherApps: true)
+window.orderBack(nil)
 app.run()
 """
 

@@ -198,3 +198,7 @@ go build -o muse-ai.exe ./cli
 Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.2.0.exe
 .\muse-ai.exe doctor
 ```
+
+## Run the checks
+
+Pushes and pull requests run the macOS and Windows source checks. For one run that also downloads, reinstalls and tests the latest published CLI on both platforms, open **Actions → Platform checks → Run workflow** on `main`, or run `gh workflow run test.yml --ref main`. The default suite runs without a Meta key. Select `live_models` only to make one billable text request and one image request using the repository's `MODEL_API_KEY` Actions secret. [Platform checks](https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml)
