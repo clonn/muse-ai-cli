@@ -2,15 +2,27 @@
 
 [Project overview and quick start](../README.md) · [繁體中文](developer.zh-Hant.md)
 
-![Project illustration of a blue terminal with a draft, a landscape print and film frames](../docs/images/muse-ai-studio.webp)
+![The Muse CLI mascot at a keyboard beside a blue terminal](../docs/images/muse-ai-studio.webp)
 
-**Version note**. The installers below download v0.3.1. In the 0.4.0 development build, `muse-ai login` connects to [Muse in your browser](https://muse.ai/). Direct questions go to the selected chat. Read replies there. For Model API access in 0.4.0, use `muse-ai api login` and `muse-ai prompt "QUESTION"`.
+Run `muse-ai login` to open or verify [Muse](https://muse.ai/). Keep the intended conversation selected, with an empty message field. Use Chrome, Safari or Edge on Mac and Edge or Chrome on Windows. On macOS, enable your terminal under **System Settings → Privacy & Security → Accessibility**. Cookies stay in the browser.
+
+Run `muse-ai` to chat in the terminal. Press Enter, then **y** to send. The TUI displays the reply when it can read it from the selected tab. If it times out, check the conversation before retrying.
+
+| Action | Shortcut |
+| --- | --- |
+| Paste text or one image | Ctrl+V, Option+V on Mac, or `/paste` |
+| Add a line | Ctrl+J |
+| Remove the pending image | Esc |
+| Toggle send on Enter | `/yolo` or start with `muse-ai --yolo` |
+| Leave the TUI | `/exit` |
+
+Keep the image on the clipboard until you send it with a message. YOLO skips the local send confirmation. Muse handles task approvals in the browser.
 
 ## Model access and automation
 
 Run `muse-ai api login` for Model API access. The CLI verifies the key against the official model catalog and saves it in `muse-ai-cli/model-login.json` in your user configuration directory. Use `muse-ai api logout` to remove the saved key, or the Meta dashboard to revoke the project key. Automation can supply `--key-file FILE` or `MODEL_API_KEY`. Lookup order is explicit key file, environment, CLI-saved key, then the legacy `~/.config/muse-ai-cli/model-api-key` file.
 
-Direct questions use the selected browser chat. An unquoted first word such as `doctor` selects the built-in command. To ask about that exact word, use `muse-ai prompt "doctor"`. The explicit form also supports `--key-file` and piped input with `muse-ai prompt -`.
+Direct questions use the selected browser chat. An unquoted first word such as `doctor` selects the built-in command. To ask about that exact word, use `muse-ai prompt "doctor"`. This uses the Model API and also supports `--key-file` and piped input with `muse-ai prompt -`.
 
 ```sh
 muse-ai "Write a short welcome for our developer group."
@@ -78,7 +90,7 @@ The screenshots use an isolated native Mac sample window that displays the real 
 | Repeat an exact window operation | Save the command in a script, select a PID and verify the JSON result. | Describe the task in the conversation and review its result. |
 | Work on a draft in another app | Write to an accessible field while your pointer stays where it is. Check the new value before sending. | Use the chat interface when you want the agent to decide the steps with you. |
 | Generate an image | Supply one prompt and output filename to the Model API. Reuse the command on macOS or Windows. | Generate and review the image in your personal conversation. |
-| Continue a conversation or review hosted work | The current CLI exposes local tools and the image endpoint. | Use the native app for conversation history, hosted tasks and approvals. |
+| Continue a conversation or review hosted work | Open the selected chat with `muse-ai` and review approvals in the browser. | Use the native app for conversation history, hosted tasks and approvals. |
 
 ![About panel on the Mac app examined for this guide](../docs/images/muse-about.png)
 
@@ -113,7 +125,7 @@ Runtime requirements are the built-in OS frameworks, a logged-in desktop and a s
 
 ## First run and account settings
 
-Run `muse-ai` or a desktop command. If a signed-in Muse chat is visible, the CLI continues. Otherwise it opens the official site when needed. Complete sign-in in your browser and leave the chat tab selected. The CLI recognizes the chat field on an HTTPS muse.ai document. The local receipt contains the browser identifier and the time of verification. Credentials and cookies stay with the browser. For images, use the project-key command above. Personal text chat still uses the Muse client.
+Run `muse-ai` or a desktop command. If a signed-in Muse chat is visible, the CLI continues. Otherwise it opens the official site when needed. Complete sign-in in your browser and leave the chat tab selected. The CLI recognizes the chat field on an HTTPS muse.ai document. The local receipt contains the browser identifier and the time of verification. Credentials and cookies stay with the browser. For images, use the project-key command above.
 
 | Command | Behavior |
 | --- | --- |
@@ -184,18 +196,18 @@ Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.0.exe
 
 Pushes and pull requests run the macOS and Windows source checks. For one run that also downloads, reinstalls and tests the latest published CLI on both platforms, open **Actions → Platform checks → Run workflow** on `main`, or run `gh workflow run test.yml --ref main`. The default suite runs without a Meta key. Select `live_models` only to make one billable text request and one image request using the repository's `MODEL_API_KEY` Actions secret. [Platform checks](https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml)
 
-To test your installed v0.3.1 binary, run the command for your OS from the repository root with Python 3. It uses a temporary profile, checks the native helper, MCP replies and missing-key behavior, and reads both frames from the generated AVI.
+To test your installed v0.4.0 binary, run the command for your OS from the repository root with Python 3. It uses a temporary profile, checks the native helper, MCP replies and missing-key behavior, and reads both frames from the generated AVI.
 
 macOS
 
 ```sh
-python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.3.1
+python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.4.0
 ```
 
 Windows PowerShell
 
 ```powershell
-python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.3.1
+python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.4.0
 ```
 
 Run `go test -run TestExplicitModelPrompts -v ./cli` to check the English and Chinese prompt payloads with mock replies. Native desktop checks use an owned window. The macOS fixture requires Accessibility and Screen Recording permissions.

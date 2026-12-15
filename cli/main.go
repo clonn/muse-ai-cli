@@ -14,7 +14,8 @@ import (
 )
 
 const version = "0.4.0"
-const help = `muse-ai "YOUR QUESTION"
+const help = `muse-ai [--yolo]               interactive browser chat (--yolo sends on Enter)
+muse-ai "YOUR QUESTION"
 muse-ai [--timeout SECONDS] [--report-errors] COMMAND
   login | logout                sign in or out at https://muse.ai/
   api login | api logout        connect or forget the Model API key
@@ -211,12 +212,8 @@ func doctor(ctx context.Context) fields {
 func run(args []string, timeout time.Duration) error {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	if len(args) == 0 {
-		if _, e := auth(ctx, "login"); e != nil {
-			return e
-		}
-		fmt.Println(help)
-		return nil
+	if len(args) == 0 || (len(args) == 1 && args[0] == "--yolo") {
+		return interactive(timeout, len(args) == 1)
 	}
 	switch args[0] {
 	case "prompt":

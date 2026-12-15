@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
 using System.IO;
 using System.Linq;
 using System.Windows.Automation;
@@ -40,6 +42,10 @@ internal static class Program {
         public InvokePattern Send;
         public int Buttons;
         public bool Invalid;
+        public AutomationElement Field;
+        public int Previews;
+        public string Match;
+        public readonly List<string> Text = new List<string>();
     }
 
     static string Inspect(AutomationElement root, Chat chat = null) {
@@ -71,7 +77,13 @@ internal static class Program {
                         break;
                     }
                     chat.Editor = (ValuePattern)editor;
+                    chat.Field = e;
                 }
+                // The stack visits the editor first, then prior text in reverse document order.
+                if (chat != null && chat.Match != null && chat.Editor != null && type == ControlType.Text)
+                    chat.Text.Add(e.Current.Name ?? "");
+                if (chat != null && (type == ControlType.Image || (type == ControlType.Button &&
+                    new[]{"remove", "移除", "刪除", "删除"}.Any(prefix => name.StartsWith(prefix))))) chat.Previews++;
                 if (chat != null && type==ControlType.Button && SendNames.Contains(name) && e.Current.IsEnabled) {
                     chat.Buttons++;
                     object button;
@@ -86,22 +98,77 @@ internal static class Program {
         if (chat != null && stack.Count > 0) chat.Invalid = true;
         return state;
     }
-    static string Submit(string browser) {
-        if (browser != "msedge" && browser != "chrome") return "unavailable";
+    [DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr handle);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+
+    static object ClipboardData() {
+        var token = GetClipboardSequenceNumber().ToString();
+        if (Clipboard.ContainsImage()) {
+            using (var image = Clipboard.GetImage()) {
+                if (image != null) return new {token, width=image.Width, height=image.Height};
+            }
+        }
+        return new {text=Clipboard.GetText()};
+    }
+
+    static bool PasteImage(AutomationElement root, IntPtr window, Chat chat, string token) {
+        var previous = GetForegroundWindow();
+        if (!Clipboard.ContainsImage() || !SetForegroundWindow(window)) return false;
+        try {
+            chat.Field.SetFocus();
+            System.Threading.Thread.Sleep(200);
+            if (GetForegroundWindow()!=window || !chat.Field.Current.HasKeyboardFocus ||
+                chat.Document.Current.Value!=chat.Address || chat.Editor.Current.Value!="" ||
+                token!=GetClipboardSequenceNumber().ToString()) return false;
+            SendKeys.SendWait("^v");
+            for (int i=0; i<24; i++) {
+                System.Threading.Thread.Sleep(250);
+                var current=new Chat();
+                Inspect(root,current);
+                if (current.Invalid || current.Address!=chat.Address || current.Editor==null ||
+                    current.Editor.Current.Value!="") return false;
+                if (current.Previews>chat.Previews) return true;
+            }
+            return false;
+        } finally {
+            if (GetForegroundWindow()==window) SetForegroundWindow(previous);
+        }
+    }
+
+    static object ChatAction(string browser, bool read, string imageToken) {
+        if (browser != "msedge" && browser != "chrome") return new {state="unavailable"};
         Console.InputEncoding = new System.Text.UTF8Encoding(false);
         string message = Console.In.ReadToEnd();
-        if (String.IsNullOrWhiteSpace(message)) return "unavailable";
+        if (String.IsNullOrWhiteSpace(message)) return new {state="unavailable"};
         var windows = new List<IntPtr>();
         foreach (var process in Process.GetProcessesByName(browser)) using (process) {
             if (process.MainWindowHandle != IntPtr.Zero) windows.Add(process.MainWindowHandle);
         }
-        if (windows.Count != 1) return "unavailable";
+        if (windows.Count != 1) return new {state="unavailable"};
         var root = AutomationElement.FromHandle(windows[0]);
-        var chat = new Chat();
+        var chat = new Chat { Match = read ? message : null };
         Inspect(root, chat);
         if (chat.Invalid || chat.Editor == null || chat.Editor.Current.IsReadOnly ||
-            chat.Document.Current.Value != chat.Address) return "unavailable";
-        if (chat.Editor.Current.Value != "") return "draft";
+            chat.Document.Current.Value != chat.Address) return new {state="unavailable"};
+        if (read) {
+            chat.Text.Reverse();
+            var separators = new[] {'\r', '\n'};
+            var lines = message.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            var transcript = chat.Text.SelectMany(text => text.Split(separators, StringSplitOptions.RemoveEmptyEntries)).ToList();
+            int count = 0, end = 0;
+            for (int i = 0; i + lines.Length <= transcript.Count; i++) {
+                if (transcript[i] != lines[0] || !transcript.Skip(i).Take(lines.Length).SequenceEqual(lines)) continue;
+                count++;
+                end = i + lines.Length;
+                i = end - 1;
+            }
+            string reply = count == 0 ? "" : string.Join("\n", transcript.Skip(end));
+            return new {page=chat.Address, count, reply};
+        }
+        if (chat.Editor.Current.Value != "") return new {state="draft"};
+        if (imageToken != null && !PasteImage(root, windows[0], chat, imageToken))
+            return new {state="image_unconfirmed"};
         chat.Editor.SetValue(message);
         for (int i = 0; i < 12; i++) {
             System.Threading.Thread.Sleep(150);
@@ -109,16 +176,17 @@ internal static class Program {
             Inspect(root, current);
             if (current.Invalid || current.Address != chat.Address || current.Editor == null ||
                 current.Editor.Current.Value != message || chat.Editor.Current.Value != message ||
-                chat.Document.Current.Value != chat.Address) return "unconfirmed";
+                chat.Document.Current.Value != chat.Address) return new {state="unconfirmed"};
+            if (imageToken != null && current.Previews <= chat.Previews) return new {state="image_unconfirmed"};
             if (current.Buttons != 1 || current.Send == null) continue;
             current.Send.Invoke();
             for (int j = 0; j < 30; j++) {
                 System.Threading.Thread.Sleep(100);
-                if (chat.Document.Current.Value == chat.Address && chat.Editor.Current.Value == "") return "submitted";
+                if (chat.Document.Current.Value == chat.Address && chat.Editor.Current.Value == "") return new {state="submitted"};
             }
             break;
         }
-        return "unconfirmed";
+        return new {state="unconfirmed"};
     }
     static object Browser(string action,string pref) {
         var ids = new[]{pref,"msedge","chrome"}.Where(id=>id=="msedge"||id=="chrome").Distinct().Where(id=>BrowserPath(id)!=null).ToList();
@@ -144,7 +212,9 @@ internal static class Program {
             object result;
             if (a.SequenceEqual(new[]{"--version"})) {Console.WriteLine("muse-ai 0.4.0");return 0;}
             if (a.SequenceEqual(new[]{"doctor"})) result=new {ui_automation=true,interactive_desktop=Environment.UserInteractive,requires_muse_app_for_desktop_commands=false};
-            else if (a.Length==3 && a[0]=="browser" && a[1]=="send") result=new {state=Submit(a[2])};
+            else if (a.Length==3 && a[0]=="browser" && a[1]=="clipboard") result=ClipboardData();
+            else if (a.Length==3 && a[0]=="browser" && (a[1]=="send" || a[1]=="read")) result=ChatAction(a[2], a[1]=="read", null);
+            else if (a.Length==4 && a[0]=="browser" && a[1]=="send-image") result=ChatAction(a[2], false, a[3]);
             else if (a.Length==3 && a[0]=="browser" && (a[1]=="probe" || a[1]=="open")) result=Browser(a[1],a[2]);
             else if (a.SequenceEqual(new[]{"app","list"})) result=Desktop.Apps();
             else if (a.SequenceEqual(new[]{"window","list"})) result=Desktop.Windows();

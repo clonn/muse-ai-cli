@@ -16,15 +16,27 @@ func sendChat(ctx context.Context, message string) error {
 	if err != nil {
 		return err
 	}
-	cmd := exec.CommandContext(ctx, helper(), "browser", "send", s.Browser)
+	err = submitChat(ctx, s.Browser, message, "")
+	if err == nil {
+		fmt.Println("Submitted in Muse. Read the reply in your browser.")
+	}
+	return err
+}
+func submitChat(ctx context.Context, browser, message, token string) error {
+	args := []string{"browser", "send", browser}
+	if token != "" {
+		args = []string{"browser", "send-image", browser, token}
+	}
+	cmd := exec.CommandContext(ctx, helper(), args...)
 	cmd.Stdin = strings.NewReader(message)
 	output, err := cmd.Output()
 	var result struct{ State string }
 	if err == nil && json.Unmarshal(output, &result) == nil {
 		switch result.State {
 		case "submitted":
-			fmt.Println("Submitted in Muse. Read the reply in your browser.")
 			return nil
+		case "image_unconfirmed":
+			return failure("chat_unconfirmed", "Image attachment could not be verified. Check the browser draft and clipboard before retrying.")
 		case "draft":
 			return failure("chat_draft", "The Muse composer already contains a draft. Review it in your browser.")
 		case "unavailable":

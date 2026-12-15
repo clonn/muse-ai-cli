@@ -2,15 +2,27 @@
 
 [回到專案與快速開始](../README.zh-Hant.md) · [English](developer.md)
 
-![專案插畫：藍色終端機旁的草稿、風景相片與膠卷](../docs/images/muse-ai-studio.webp)
+![Muse CLI 吉祥物在藍色終端機旁操作鍵盤](../docs/images/muse-ai-studio.webp)
 
-**版本差異**：安裝指令下載公開版 v0.3.1。若使用 0.4.0 測試版，`muse-ai login` 會連接 [Muse 網頁](https://muse.ai/)。直接提問會在選取的聊天分頁送出，請在網頁查看回覆。使用 Model API 時改執行 `muse-ai api login` 和 `muse-ai prompt "問題"`。
+執行 `muse-ai login` 開啟或確認 [Muse 網頁](https://muse.ai/)。登入後選取要使用的聊天分頁，保持訊息欄空白。Mac 支援 Chrome、Safari 或 Edge，Windows 支援 Edge 或 Chrome。macOS 請在「系統設定 → 隱私權與安全性 → 輔助使用」允許終端機。Cookie 由瀏覽器保管。
+
+執行 `muse-ai` 進入終端機對話介面。按 Enter 再按 **y** 送出。TUI 會顯示從分頁讀回的回覆。若等候逾時，請先查看網頁對話再重試。
+
+| 操作 | 快捷鍵 |
+| --- | --- |
+| 貼上文字或一張圖片 | Ctrl+V、Mac 的 Option+V 或 `/paste` |
+| 換行 | Ctrl+J |
+| 移除待送圖片 | Esc |
+| 切換按 Enter 直接送出 | `/yolo` 或以 `muse-ai --yolo` 啟動 |
+| 離開 | `/exit` |
+
+貼上圖片後輸入訊息，送出前請保留剪貼簿中的圖片。YOLO 會略過本機的送出確認，Muse 的任務核准由網頁處理。
 
 ## 模型授權與自動化
 
 使用 Model API 時執行 `muse-ai api login`。CLI 在官方模型清單端點驗證金鑰，再把它存入使用者設定目錄的 `muse-ai-cli/model-login.json`。執行 `muse-ai api logout` 移除這份金鑰，撤銷專案金鑰則到 Meta 後台。自動化仍可傳入 `--key-file FILE` 或設定 `MODEL_API_KEY`。查找順序為明確指定的檔案、環境變數、CLI 儲存的金鑰，最後是舊版的 `~/.config/muse-ai-cli/model-api-key`。
 
-在 `muse-ai` 後直接輸入問題會傳送至選取的網頁聊天。如果第一個單字剛好是 `doctor` 等內建指令，CLI 會執行該指令。想問「doctor」這個詞時可用 `muse-ai prompt "doctor"`；指定金鑰檔或從管線讀取文字時，也可以使用原本的 `prompt` 寫法。
+在 `muse-ai` 後直接輸入問題會傳送至選取的網頁聊天。如果第一個單字剛好是 `doctor` 等內建指令，CLI 會執行該指令。想問「doctor」這個詞時可用 `muse-ai prompt "doctor"`；此指令使用 Model API。指定金鑰檔或從管線讀取文字時，也可以使用原本的 `prompt` 寫法。
 
 ```sh
 muse-ai "Write a short welcome for our developer group."
@@ -78,7 +90,7 @@ muse-ai calendar search "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -v+7d +%Y-%m
 | 重複相同的視窗操作 | 指令可以寫入腳本、指定 PID，並以 JSON 驗證每一步。 | 在對話中描述目的，再檢查代理完成的結果。 |
 | 在其他 App 填草稿 | 定位可寫入欄位、填值後讀回確認，可保留滑鼠位置。 | 想和代理一起決定操作步驟時，可以直接對話。 |
 | 產生圖片 | 指定提示詞與輸出檔名，透過 Model API 取得 PNG；同一指令可在 Mac、Windows 重用。 | 在個人對話裡生成和查看圖片。 |
-| 接續聊天、審核雲端工作 | 本版提供本機操作與產圖端點。 | 原生 App 可接續對話、查看代辦的雲端工作與核准事項。 |
+| 接續聊天、審核雲端工作 | 用 `muse-ai` 接續對話，在瀏覽器審核工作。 | 原生 App 可接續對話、查看代辦的雲端工作與核准事項。 |
 
 ![本次分析的 Mac 版 Muse 關於視窗](../docs/images/muse-about.png)
 
@@ -113,7 +125,7 @@ muse-ai --version
 
 ## 首次使用與帳號設定
 
-執行 `muse-ai` 或桌面指令，CLI 會先檢查官方網站是否顯示已登入的聊天輸入框；需要時會開啟瀏覽器。請在瀏覽器完成登入，保持聊天分頁可見。CLI 只記錄瀏覽器識別碼與確認時間，密碼和 Cookie 由瀏覽器保管。產圖可使用上面的專案金鑰指令。個人文字對話目前仍需使用 Muse 用戶端。
+執行 `muse-ai` 或桌面指令，CLI 會先檢查官方網站是否顯示已登入的聊天輸入框；需要時會開啟瀏覽器。請在瀏覽器完成登入，保持聊天分頁可見。CLI 只記錄瀏覽器識別碼與確認時間，密碼和 Cookie 由瀏覽器保管。產圖可使用上面的專案金鑰指令。
 
 | 指令 | 用途 |
 | --- | --- |
@@ -184,18 +196,18 @@ Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.0.exe
 
 推送或開啟 PR 時，GitHub 會測試 macOS 和 Windows 的原始碼建置。要連同最新公開版一起下載、重複安裝及測試，在 **Actions → Platform checks → Run workflow** 選 `main`，或執行 `gh workflow run test.yml --ref main`。預設測試無須 Meta 金鑰。勾選 `live_models` 才會使用儲存庫的 `MODEL_API_KEY` Actions secret，送出一次計費文字請求和一次計費產圖請求。[查看測試紀錄](https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml)
 
-下載 v0.3.1 的使用者可在儲存庫根目錄對已安裝的 CLI 執行下列測試。需要 Python 3。它使用暫存設定目錄，確認輔助程式、MCP 回應、缺少金鑰時的行為，也會讀取 AVI 檔裡的兩個影格。
+下載 v0.4.0 的使用者可在儲存庫根目錄對已安裝的 CLI 執行下列測試。需要 Python 3。它使用暫存設定目錄，確認輔助程式、MCP 回應、缺少金鑰時的行為，也會讀取 AVI 檔裡的兩個影格。
 
 macOS
 
 ```sh
-python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.3.1
+python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.4.0
 ```
 
 Windows PowerShell
 
 ```powershell
-python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.3.1
+python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.4.0
 ```
 
 執行 `go test -run TestExplicitModelPrompts -v ./cli` 可驗證上述英、中提示詞的請求內容與模擬回覆。桌面操作由原生測試視窗驗證；macOS 需要輔助使用與螢幕錄製權限。

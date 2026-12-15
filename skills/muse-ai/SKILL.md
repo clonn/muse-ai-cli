@@ -11,6 +11,8 @@ muse-ai 幫我寫兩句開發者社群的歡迎詞
 
 Report the submission status and direct the user to the browser for the reply. Check the draft and conversation before retrying an uncertain submission. Version 0.3.1 uses the Model API for direct prompts and `login`. For explicit API requests in 0.4.0, use `muse-ai api login` and `muse-ai prompt "QUESTION"`. The MCP server exposes desktop tools. Use the CLI executable for text prompts.
 
+For interactive use, run `muse-ai` in a TTY. Paste one image or text with Ctrl+V, Option+V on macOS, or `/paste`. Keep the image on the clipboard until submission. Use `/yolo` to toggle local send confirmation, `/exit` to quit.
+
 For desktop work, run muse-ai doctor and muse-ai auth status. If sign-in is required, ask the desktop owner to complete muse-ai auth login in a terminal. The CLI uses their visible browser session.
 Use app list and window list --pid PID to identify the specific target. Read ui tree PID immediately before using ui set or ui press and supply its snapshot and element path. Read the tree again to verify the intended effect. Confirm the intended destination and text before publishing externally. The app may move itself to the front. Use a new pathname for window capture.
 For MCP use the muse-ai stdio server. It exposes doctor, auth_status, app_list and window_list. Use the terminal for field edits and button actions. Only request issue submission when the user asks to report a problem.

@@ -54,9 +54,28 @@ private func inspectBrowser(_ bundle: String) -> ViewState {
 }
 
 @MainActor
-func browserCommand(_ action: String, preferred: String?) async throws {
+func browserCommand(_ action: String, preferred: String?, imageToken: String? = nil) async throws {
+    if action == "clipboard" {
+        let board = NSPasteboard.general
+        let token = String(board.changeCount)
+        if let image = NSImage(pasteboard: board), let rep = image.representations.first {
+            try json(["token": token, "width": rep.pixelsWide, "height": rep.pixelsHigh])
+        } else {
+            try json(["text": board.string(forType: .string) ?? ""])
+        }
+        return
+    }
+    if action == "read" {
+        let message = String(decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self)
+        guard !message.isEmpty, let chat = focusedChat(preferred ?? "", matching: message), chat.stillOpen else {
+            try json(["state": "unavailable"])
+            return
+        }
+        try json(["page": chat.url.absoluteString, "count": chat.matches, "reply": chat.reply.joined(separator: "\n")])
+        return
+    }
     if action == "send" {
-        let state = try await submitMessage(preferred ?? "")
+        let state = try await submitMessage(preferred ?? "", imageToken: imageToken)
         try json(["state": state])
         return
     }
@@ -93,13 +112,16 @@ private struct ChatControls {
     let url: URL
     let editor: AXUIElement
     let send: AXUIElement?
+    let previews: Int
+    let matches: Int
+    let reply: [String]
 
     var value: String? { attribute(editor, kAXValueAttribute as CFString) as? String }
     var stillOpen: Bool { attribute(document, kAXURLAttribute as CFString) as? URL == url }
 }
 
 // Limit actions to the selected document of the browser's focused window.
-private func focusedChat(_ browser: String) -> ChatControls? {
+private func focusedChat(_ browser: String, matching message: String? = nil) -> ChatControls? {
     guard browsers.contains(browser), AXIsProcessTrusted(),
           let app = NSRunningApplication.runningApplications(withBundleIdentifier: browser).first,
           let window = attribute(AXUIElementCreateApplication(app.processIdentifier), kAXFocusedWindowAttribute as CFString),
@@ -110,6 +132,8 @@ private func focusedChat(_ browser: String) -> ChatControls? {
     var address: URL?
     var editor: AXUIElement?
     var buttons: [AXUIElement] = []
+    var previews = 0
+    var transcript: [String] = []
     var count = 0
     while let (node, parent) = stack.popLast() {
         count += 1
@@ -123,30 +147,79 @@ private func focusedChat(_ browser: String) -> ChatControls? {
             address = url
             page = node
         } else if page != nil {
+            if role == "AXImage" { previews += 1 }
+            if message != nil, editor == nil, role == "AXStaticText",
+               let text = attribute(node, kAXValueAttribute as CFString) as? String {
+                transcript.append(contentsOf: text.split(whereSeparator: \.isNewline).map(String.init))
+            }
             if ["AXTextArea", "AXTextField"].contains(role), isComposer(node) {
                 guard editor == nil else { return nil }
                 editor = node
             }
             if role == "AXButton", attribute(node, kAXEnabledAttribute as CFString) as? Bool == true {
                 let labels = ["AXTitle", "AXDescription"].compactMap { attribute(node, $0 as CFString) as? String }
+                if labels.contains(where: { ["remove", "移除", "刪除", "删除"].contains(where: $0.lowercased().hasPrefix) }) {
+                    previews += 1
+                }
                 if labels.contains(where: { ["send", "send message", "send a message", "傳送", "送出", "傳送訊息", "发送", "发送消息"].contains($0.lowercased()) }) {
                     buttons.append(node)
                 }
             }
         } else if ["AXToolbar", "AXTabGroup", "AXMenu", "AXMenuBar"].contains(role) { continue }
-        for child in attribute(node, kAXChildrenAttribute as CFString) as? [AXUIElement] ?? [] {
+        for child in (attribute(node, kAXChildrenAttribute as CFString) as? [AXUIElement] ?? []).reversed() {
             stack.append((child, page))
         }
     }
     guard let document, let address, let editor else { return nil }
-    return ChatControls(document: document, url: address, editor: editor, send: buttons.count == 1 ? buttons.first : nil)
+    // Chrome can expose each line of a single message as a separate AXStaticText.
+    let lines = (message ?? "").split(whereSeparator: \.isNewline).map(String.init)
+    var matches = 0
+    var end = 0
+    if !lines.isEmpty && lines.count <= transcript.count {
+        for i in 0...(transcript.count - lines.count) where i >= end && transcript[i...].starts(with: lines) {
+            matches += 1
+            end = i + lines.count
+        }
+    }
+    let reply = matches == 0 ? [] : Array(transcript[end...])
+    return ChatControls(document: document, url: address, editor: editor, send: buttons.count == 1 ? buttons.first : nil, previews: previews, matches: matches, reply: reply)
 }
 
-private func submitMessage(_ browser: String) async throws -> String {
+@MainActor
+private func pasteImage(_ chat: ChatControls, browser: String, token: String) async throws -> Bool {
+    let board = NSPasteboard.general
+    guard String(board.changeCount) == token, NSImage(pasteboard: board) != nil,
+          let app = NSRunningApplication.runningApplications(withBundleIdentifier: browser).first else { return false }
+    let previous = NSWorkspace.shared.frontmostApplication
+    app.activate()
+    defer { if app.isActive { previous?.activate() } }
+    guard AXUIElementSetAttributeValue(chat.editor, kAXFocusedAttribute as CFString, kCFBooleanTrue) == .success else { return false }
+    try await Task.sleep(nanoseconds: 250_000_000)
+    guard app.isActive, chat.stillOpen, chat.value == "", board.changeCount.description == token,
+          attribute(chat.editor, kAXFocusedAttribute as CFString) as? Bool == true else { return false }
+    for down in [true, false] {
+        guard let key = CGEvent(keyboardEventSource: nil, virtualKey: 9, keyDown: down) else { return false }
+        key.flags = .maskCommand
+        key.postToPid(app.processIdentifier)
+    }
+    for _ in 0..<24 {
+        try await Task.sleep(nanoseconds: 250_000_000)
+        guard let current = focusedChat(browser), CFEqual(chat.document, current.document),
+              chat.stillOpen, current.value == "" else { return false }
+        if current.previews > chat.previews { return true }
+    }
+    return false
+}
+
+@MainActor
+private func submitMessage(_ browser: String, imageToken: String?) async throws -> String {
     let input = FileHandle.standardInput.readDataToEndOfFile()
     guard let message = String(data: input, encoding: .utf8), !message.isEmpty,
           let chat = focusedChat(browser), chat.stillOpen, let original = chat.value else { return "unavailable" }
     guard original.isEmpty else { return "draft" }
+    if let token = imageToken {
+        guard try await pasteImage(chat, browser: browser, token: token) else { return "image_unconfirmed" }
+    }
     guard AXUIElementSetAttributeValue(chat.editor, kAXValueAttribute as CFString, message as CFString) == .success else {
         return "unconfirmed"
     }
@@ -154,6 +227,7 @@ private func submitMessage(_ browser: String) async throws -> String {
         try await Task.sleep(nanoseconds: 150_000_000)
         guard let current = focusedChat(browser), CFEqual(chat.document, current.document),
               CFEqual(chat.editor, current.editor), chat.stillOpen, current.value == message else { return "unconfirmed" }
+        if imageToken != nil && current.previews <= chat.previews { return "image_unconfirmed" }
         guard let button = current.send else { continue }
         guard AXUIElementPerformAction(button, kAXPressAction as CFString) == .success else { return "unconfirmed" }
         for _ in 0..<30 {
