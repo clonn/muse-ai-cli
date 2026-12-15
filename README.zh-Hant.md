@@ -6,6 +6,8 @@
 
 ![專案插畫：藍色終端機旁的草稿、風景相片與膠卷](docs/images/muse-ai-studio.webp)
 
+**版本差異**：下方安裝指令下載公開版 v0.3.1。若使用 0.4.0 測試版，`muse-ai login` 會連接 [Muse 網頁](https://muse.ai/)。直接提問會在選取的聊天分頁送出，請在網頁查看回覆。使用 Model API 時改執行 `muse-ai api login` 和 `muse-ai prompt "問題"`。
+
 ## 安裝
 
 **Mac** · 適用於 Apple Silicon、macOS 15 以上。在「終端機」貼上這一行。安裝完成後開啟新的分頁；安裝程式會在需要時將指令目錄加入 zsh 設定。

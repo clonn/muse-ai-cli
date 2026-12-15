@@ -6,6 +6,8 @@ Welcome new members to your developer group with `muse-ai "Write a short welcome
 
 ![Project illustration of a blue terminal with a draft, a landscape print and film frames](docs/images/muse-ai-studio.webp)
 
+**Version note**. The installers below download v0.3.1. In the 0.4.0 development build, `muse-ai login` connects to [Muse in your browser](https://muse.ai/). Direct questions go to the selected chat. Read replies there. For Model API access in 0.4.0, use `muse-ai api login` and `muse-ai prompt "QUESTION"`.
+
 ## Install
 
 **Mac** · Apple Silicon, macOS 15 or later. Paste this into Terminal, then open a new tab. The installer adds its command folder to your zsh profile if needed.

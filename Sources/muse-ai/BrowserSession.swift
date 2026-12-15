@@ -42,11 +42,8 @@ private func inspectBrowser(_ bundle: String) -> ViewState {
                 let label = (attribute(element, kAXTitleAttribute as CFString) as? String ?? "").lowercased()
                 if ["log in", "sign in", "登入", "登录"].contains(label) { observed = .signedOut }
             }
-            if inside && role == "AXTextArea" {
-                let labels = ["AXPlaceholderValue", "AXTitle", "AXDescription"].compactMap { attribute(element, $0 as CFString) as? String }
-                if labels.contains(where: { composerLabels.contains($0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) }) {
-                    return .signedIn
-                }
+            if inside && ["AXTextArea", "AXTextField"].contains(role) && isComposer(element) {
+                return .signedIn
             }
             if !inside && ["AXToolbar", "AXTabGroup", "AXMenu", "AXMenuBar"].contains(role) { continue }
             let children = attribute(element, kAXChildrenAttribute as CFString) as? [AXUIElement] ?? []
@@ -58,6 +55,11 @@ private func inspectBrowser(_ bundle: String) -> ViewState {
 
 @MainActor
 func browserCommand(_ action: String, preferred: String?) async throws {
+    if action == "send" {
+        let state = try await submitMessage(preferred ?? "")
+        try json(["state": state])
+        return
+    }
     let workspace = NSWorkspace.shared
     let defaultID = workspace.urlForApplication(toOpen: museWebsite).flatMap { Bundle(url: $0)?.bundleIdentifier }
     var ordered: [String] = []
@@ -77,4 +79,88 @@ func browserCommand(_ action: String, preferred: String?) async throws {
         if result.1 == .closed && state != .closed { result = (id, state) }
     }
     try json(["state": result.1.rawValue, "browser": result.0])
+}
+
+private func isComposer(_ element: AXUIElement) -> Bool {
+    let labels = ["AXPlaceholderValue", "AXTitle", "AXDescription"].compactMap {
+        attribute(element, $0 as CFString) as? String
+    }
+    return labels.contains { composerLabels.contains($0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) }
+}
+
+private struct ChatControls {
+    let document: AXUIElement
+    let url: URL
+    let editor: AXUIElement
+    let send: AXUIElement?
+
+    var value: String? { attribute(editor, kAXValueAttribute as CFString) as? String }
+    var stillOpen: Bool { attribute(document, kAXURLAttribute as CFString) as? URL == url }
+}
+
+// Limit actions to the selected document of the browser's focused window.
+private func focusedChat(_ browser: String) -> ChatControls? {
+    guard browsers.contains(browser), AXIsProcessTrusted(),
+          let app = NSRunningApplication.runningApplications(withBundleIdentifier: browser).first,
+          let window = attribute(AXUIElementCreateApplication(app.processIdentifier), kAXFocusedWindowAttribute as CFString),
+          CFGetTypeID(window) == AXUIElementGetTypeID() else { return nil }
+    let windowElement = window as! AXUIElement
+    var stack: [(AXUIElement, AXUIElement?)] = [(windowElement, nil)]
+    var document: AXUIElement?
+    var address: URL?
+    var editor: AXUIElement?
+    var buttons: [AXUIElement] = []
+    var count = 0
+    while let (node, parent) = stack.popLast() {
+        count += 1
+        guard count <= 12000 else { return nil }
+        let role = attribute(node, kAXRoleAttribute as CFString) as? String ?? ""
+        var page = parent
+        if role == "AXWebArea" {
+            guard parent == nil, let url = attribute(node, kAXURLAttribute as CFString) as? URL, official(url) else { continue }
+            guard document == nil else { return nil }
+            document = node
+            address = url
+            page = node
+        } else if page != nil {
+            if ["AXTextArea", "AXTextField"].contains(role), isComposer(node) {
+                guard editor == nil else { return nil }
+                editor = node
+            }
+            if role == "AXButton", attribute(node, kAXEnabledAttribute as CFString) as? Bool == true {
+                let labels = ["AXTitle", "AXDescription"].compactMap { attribute(node, $0 as CFString) as? String }
+                if labels.contains(where: { ["send", "send message", "send a message", "傳送", "送出", "傳送訊息", "发送", "发送消息"].contains($0.lowercased()) }) {
+                    buttons.append(node)
+                }
+            }
+        } else if ["AXToolbar", "AXTabGroup", "AXMenu", "AXMenuBar"].contains(role) { continue }
+        for child in attribute(node, kAXChildrenAttribute as CFString) as? [AXUIElement] ?? [] {
+            stack.append((child, page))
+        }
+    }
+    guard let document, let address, let editor else { return nil }
+    return ChatControls(document: document, url: address, editor: editor, send: buttons.count == 1 ? buttons.first : nil)
+}
+
+private func submitMessage(_ browser: String) async throws -> String {
+    let input = FileHandle.standardInput.readDataToEndOfFile()
+    guard let message = String(data: input, encoding: .utf8), !message.isEmpty,
+          let chat = focusedChat(browser), chat.stillOpen, let original = chat.value else { return "unavailable" }
+    guard original.isEmpty else { return "draft" }
+    guard AXUIElementSetAttributeValue(chat.editor, kAXValueAttribute as CFString, message as CFString) == .success else {
+        return "unconfirmed"
+    }
+    for _ in 0..<12 {
+        try await Task.sleep(nanoseconds: 150_000_000)
+        guard let current = focusedChat(browser), CFEqual(chat.document, current.document),
+              CFEqual(chat.editor, current.editor), chat.stillOpen, current.value == message else { return "unconfirmed" }
+        guard let button = current.send else { continue }
+        guard AXUIElementPerformAction(button, kAXPressAction as CFString) == .success else { return "unconfirmed" }
+        for _ in 0..<30 {
+            try await Task.sleep(nanoseconds: 100_000_000)
+            if chat.stillOpen && chat.value == "" { return "submitted" }
+        }
+        break
+    }
+    return "unconfirmed"
 }

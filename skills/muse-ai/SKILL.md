@@ -2,14 +2,14 @@
 name: muse-ai
 description: Use the installed muse-ai CLI to draft text, diagnose desktop access, find an app window or fill a draft through native accessibility controls.
 ---
-For a writing request, run the installed CLI directly with the user's text as a single argument. For example:
+Check `muse-ai --version` first. In 0.4.0, direct questions send a message to the selected Muse browser chat. Confirm the intended conversation and message with the user before sending. Run `muse-ai login` to verify the browser session. For example:
 
 ```sh
 muse-ai "Write a short welcome for our developer group."
 muse-ai 幫我寫兩句開發者社群的歡迎詞
 ```
 
-Return the answer printed by the CLI. If the model key is missing, have the user run `muse-ai login` in their terminal. The MCP server exposes desktop tools. Use the CLI executable for text prompts.
+Report the submission status and direct the user to the browser for the reply. Check the draft and conversation before retrying an uncertain submission. Version 0.3.1 uses the Model API for direct prompts and `login`. For explicit API requests in 0.4.0, use `muse-ai api login` and `muse-ai prompt "QUESTION"`. The MCP server exposes desktop tools. Use the CLI executable for text prompts.
 
 For desktop work, run muse-ai doctor and muse-ai auth status. If sign-in is required, ask the desktop owner to complete muse-ai auth login in a terminal. The CLI uses their visible browser session.
 Use app list and window list --pid PID to identify the specific target. Read ui tree PID immediately before using ui set or ui press and supply its snapshot and element path. Read the tree again to verify the intended effect. Confirm the intended destination and text before publishing externally. The app may move itself to the front. Use a new pathname for window capture.

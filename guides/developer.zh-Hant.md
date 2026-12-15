@@ -4,11 +4,13 @@
 
 ![專案插畫：藍色終端機旁的草稿、風景相片與膠卷](../docs/images/muse-ai-studio.webp)
 
+**版本差異**：安裝指令下載公開版 v0.3.1。若使用 0.4.0 測試版，`muse-ai login` 會連接 [Muse 網頁](https://muse.ai/)。直接提問會在選取的聊天分頁送出，請在網頁查看回覆。使用 Model API 時改執行 `muse-ai api login` 和 `muse-ai prompt "問題"`。
+
 ## 模型授權與自動化
 
-日常使用執行 `muse-ai login`。CLI 在官方模型清單端點驗證金鑰，再把它存入使用者設定目錄的 `muse-ai-cli/model-login.json`。執行 `muse-ai logout` 移除這份金鑰，撤銷專案金鑰則到 Meta 後台。自動化仍可傳入 `--key-file FILE` 或設定 `MODEL_API_KEY`。查找順序為明確指定的檔案、環境變數、CLI 儲存的金鑰，最後是舊版的 `~/.config/muse-ai-cli/model-api-key`。
+使用 Model API 時執行 `muse-ai api login`。CLI 在官方模型清單端點驗證金鑰，再把它存入使用者設定目錄的 `muse-ai-cli/model-login.json`。執行 `muse-ai api logout` 移除這份金鑰，撤銷專案金鑰則到 Meta 後台。自動化仍可傳入 `--key-file FILE` 或設定 `MODEL_API_KEY`。查找順序為明確指定的檔案、環境變數、CLI 儲存的金鑰，最後是舊版的 `~/.config/muse-ai-cli/model-api-key`。
 
-在 `muse-ai` 後直接輸入問題即可。如果第一個單字剛好是 `doctor` 等內建指令，CLI 會執行該指令。想問「doctor」這個詞時可用 `muse-ai prompt "doctor"`；指定金鑰檔或從管線讀取文字時，也可以使用原本的 `prompt` 寫法。
+在 `muse-ai` 後直接輸入問題會傳送至選取的網頁聊天。如果第一個單字剛好是 `doctor` 等內建指令，CLI 會執行該指令。想問「doctor」這個詞時可用 `muse-ai prompt "doctor"`；指定金鑰檔或從管線讀取文字時，也可以使用原本的 `prompt` 寫法。
 
 ```sh
 muse-ai "Write a short welcome for our developer group."
@@ -167,14 +169,14 @@ CLI 使用 Go 1.23 以上。macOS 另需 Swift 工具鏈與 macOS 15 SDK，Windo
 ```sh
 swift build -c release
 go build -o .build/muse-ai ./cli
-cp .build/release/muse-ai .build/muse-ai-native-0.3.1
+cp .build/release/muse-ai .build/muse-ai-native-0.4.0
 .build/muse-ai doctor
 ```
 
 ```powershell
 dotnet build Windows/MuseCli.csproj -c Release
 go build -o muse-ai.exe ./cli
-Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.3.1.exe
+Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.0.exe
 .\muse-ai.exe doctor
 ```
 
@@ -196,4 +198,4 @@ Windows PowerShell
 python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.3.1
 ```
 
-執行 `go test -run TestDirectQuestions -v ./cli` 可驗證上述英、中提示詞的請求內容與模擬回覆。桌面操作由原生測試視窗驗證；macOS 需要輔助使用與螢幕錄製權限。
+執行 `go test -run TestExplicitModelPrompts -v ./cli` 可驗證上述英、中提示詞的請求內容與模擬回覆。桌面操作由原生測試視窗驗證；macOS 需要輔助使用與螢幕錄製權限。

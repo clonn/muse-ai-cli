@@ -59,7 +59,7 @@ func TestVideo(t *testing.T) {
 	}
 }
 
-func TestDirectQuestions(t *testing.T) {
+func TestExplicitModelPrompts(t *testing.T) {
 	t.Setenv("MODEL_API_KEY", "test-key")
 	original := http.DefaultTransport
 	defer func() { http.DefaultTransport = original }()
@@ -67,10 +67,8 @@ func TestDirectQuestions(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"Write a short welcome for our developer group."}, "Write a short welcome for our developer group."},
-		{[]string{"Write", "a", "short", "welcome."}, "Write a short welcome."},
-		{[]string{"幫我寫兩句開發者社群的歡迎詞"}, "幫我寫兩句開發者社群的歡迎詞"},
-		{[]string{"data clear"}, "data clear"},
+		{[]string{"prompt", "Write a short welcome for our developer group."}, "Write a short welcome for our developer group."},
+		{[]string{"prompt", "幫我寫兩句開發者社群的歡迎詞"}, "幫我寫兩句開發者社群的歡迎詞"},
 		{[]string{"prompt", "doctor"}, "doctor"},
 	} {
 		calls := 0

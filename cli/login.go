@@ -24,7 +24,7 @@ func readProjectKey() (string, error) {
 	}
 	fd := int(os.Stdin.Fd())
 	if !term.IsTerminal(fd) {
-		return "", failure("image_auth_required", "Run muse-ai login in an interactive terminal, or configure MODEL_API_KEY for automation.")
+		return "", failure("image_auth_required", "Run muse-ai api login in an interactive terminal, or configure MODEL_API_KEY for automation.")
 	}
 	fmt.Fprintln(os.Stderr, "In Meta's API keys page, sign in, choose Create API key, and copy the key.")
 	var cmd *exec.Cmd
@@ -61,7 +61,7 @@ func verifyAndSaveKey(ctx context.Context, client *http.Client, key string) erro
 	}
 	defer res.Body.Close()
 	if res.StatusCode == 401 || res.StatusCode == 403 {
-		return failure("image_auth_required", "Meta declined this key. Check that the project has Model API access and retry muse-ai login.")
+		return failure("image_auth_required", "Meta declined this key. Check that the project has Model API access and retry muse-ai api login.")
 	}
 	if res.StatusCode != http.StatusOK {
 		return failure("image_auth_required", fmt.Sprintf("Meta returned HTTP %d while checking the key. Try again later.", res.StatusCode))
@@ -83,6 +83,6 @@ func login(timeout time.Duration) error {
 	if e = verifyAndSaveKey(ctx, modelClient(), key); e != nil {
 		return e
 	}
-	fmt.Println(`Connected to Meta. Try: muse-ai "Hello!"`)
+	fmt.Println(`Connected to Meta. Try: muse-ai prompt "Hello!"`)
 	return nil
 }

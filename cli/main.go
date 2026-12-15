@@ -13,11 +13,12 @@ import (
 	"time"
 )
 
-const version = "0.3.1"
+const version = "0.4.0"
 const help = `muse-ai "YOUR QUESTION"
 muse-ai [--timeout SECONDS] [--report-errors] COMMAND
-  login | logout                connect or forget the Model API key
-  prompt [--key-file FILE] "QUESTION" | prompt -
+  login | logout                sign in or out at https://muse.ai/
+  api login | api logout        connect or forget the Model API key
+  prompt [--key-file FILE] "QUESTION" | prompt -   (Model API)
   video assemble --output FILE.avi [--seconds 2] FRAME.png ...
   image generate --output FILE.png [--key-file FILE] "PROMPT"
   auth status | login | logout | forget
@@ -146,7 +147,7 @@ func auth(ctx context.Context, action string) (session, error) {
 		want = "signed_out"
 	}
 	if s.State == "browser_unavailable" {
-		return s, failure("browser_unavailable", "Enable Safari, Edge or Chrome, then run muse-ai auth login.")
+		return s, failure("browser_unavailable", "Enable Safari, Edge or Chrome, then run muse-ai login.")
 	}
 	if s.State != want {
 		if s.State == "no_visible_muse_tab" || s.State == "accessibility_required" {
@@ -156,7 +157,7 @@ func auth(ctx context.Context, action string) (session, error) {
 			}
 		}
 		if s.State == "accessibility_required" {
-			return s, failure(s.State, "Enable Accessibility for the terminal under System Settings > Privacy & Security, then run muse-ai auth login.")
+			return s, failure(s.State, "Enable Accessibility for the terminal under System Settings > Privacy & Security, then run muse-ai login.")
 		}
 		if action == "logout" {
 			fmt.Fprintln(os.Stderr, "Choose Log out on muse.ai, then keep its signed-out page visible.")
@@ -225,13 +226,13 @@ func run(args []string, timeout time.Duration) error {
 			return e
 		}
 		return passthrough(args)
-	case "login", "logout", "version", "--version", "help", "-h", "--help", "video", "image", "auth", "data", "doctor", "mcp":
+	case "api", "login", "logout", "version", "--version", "help", "-h", "--help", "video", "image", "auth", "data", "doctor", "mcp":
 		// Built-in commands take precedence over free text.
 	default:
 		if strings.HasPrefix(args[0], "-") {
 			return failure("invalid_arguments", "Unknown option. Run muse-ai --help.")
 		}
-		return printAnswer(ctx, []string{"--", strings.Join(args, " ")})
+		return sendChat(ctx, strings.Join(args, " "))
 	}
 	if len(args) >= 2 && args[0] == "video" && args[1] == "assemble" {
 		receipt, e := assemble(args[2:])
@@ -249,9 +250,9 @@ func run(args []string, timeout time.Duration) error {
 	}
 	command := strings.Join(args, " ")
 	switch command {
-	case "login":
+	case "api login":
 		return login(timeout)
-	case "logout":
+	case "api logout":
 		if e := remove(loginFile); e != nil {
 			return e
 		}
@@ -279,8 +280,8 @@ func run(args []string, timeout time.Duration) error {
 			return e
 		}
 		return write(fields{"local_data_cleared": true})
-	case "auth status", "auth login", "auth logout":
-		s, e := auth(ctx, args[1])
+	case "login", "logout", "auth status", "auth login", "auth logout":
+		s, e := auth(ctx, args[len(args)-1])
 		if e != nil {
 			return e
 		}

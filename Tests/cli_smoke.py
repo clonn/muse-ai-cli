@@ -32,14 +32,16 @@ def check_cli(executable, expected_version, root):
     version = version_line.split()[1]
     if expected_version:
         assert version == expected_version, (version, expected_version)
+    browser_login = tuple(map(int, version.split("."))) >= (0, 4, 0)
     if tuple(map(int, version.split("."))) >= (0, 3, 0):
         # With redirected stdin, login must fail promptly instead of opening a
         # browser, consuming a piped secret or replacing an existing key.
         login_file = state / "model-login.json"
-        run("login", stdin="fixture-key\n", success=False)
+        prefix = ["api"] if browser_login else []
+        run(*prefix, "login", stdin="fixture-key\n", success=False)
         assert not login_file.exists()
         login_file.write_text(json.dumps("fixture-key"))
-        run("logout")
+        run(*prefix, "logout")
         assert not login_file.exists()
     doctor = json.loads(run("doctor"))
     assert doctor["version"] == version and doctor["native_helper"] == "ready"
@@ -85,7 +87,7 @@ def check_cli(executable, expected_version, root):
 
     run("prompt", "fixture", success=False)
     assert (state / "error.json").is_file()
-    if tuple(map(int, version.split("."))) >= (0, 3, 1):
+    if not browser_login and tuple(map(int, version.split("."))) >= (0, 3, 1):
         for args in [("Write a short welcome for our developer group.",), ("幫我寫兩句開發者社群的歡迎詞",), ("Write", "a", "short", "welcome")]:
             run(*args, success=False)
             assert json.loads((state / "error.json").read_text())["code"] == "image_auth_required"

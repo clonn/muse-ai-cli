@@ -30,7 +30,7 @@ func modelKey(file string) (string, error) {
 		if err := load(loginFile, &saved); err == nil && saved != "" {
 			return saved, nil
 		} else if err != nil && !errors.Is(err, os.ErrNotExist) {
-			return "", failure("image_key_file", "Cannot read the saved key. Run muse-ai login to connect again.")
+			return "", failure("image_key_file", "Cannot read the saved key. Run muse-ai api login to connect again.")
 		}
 		home, e := os.UserHomeDir()
 		if e != nil {
@@ -40,7 +40,7 @@ func modelKey(file string) (string, error) {
 	}
 	info, e := os.Stat(file)
 	if e != nil {
-		return "", failure("image_auth_required", "Run muse-ai login once to connect your Meta account.")
+		return "", failure("image_auth_required", "Run muse-ai api login once to connect your Meta account.")
 	}
 	if !info.Mode().IsRegular() || info.Size() > 8192 || (runtime.GOOS != "windows" && info.Mode().Perm()&0077 != 0) {
 		return "", failure("image_key_file", "Use a private regular key file (chmod 600 on macOS).")

@@ -34,7 +34,7 @@ func TestLoginOnlyRemembersVerifiedKey(t *testing.T) {
 			t.Fatal("verified credential was lost")
 		}
 	}
-	if e := run([]string{"logout"}, 0); e != nil {
+	if e := run([]string{"api", "logout"}, 0); e != nil {
 		t.Fatal(e)
 	}
 	if _, e := modelKey(""); e == nil {

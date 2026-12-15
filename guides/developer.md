@@ -4,11 +4,13 @@
 
 ![Project illustration of a blue terminal with a draft, a landscape print and film frames](../docs/images/muse-ai-studio.webp)
 
+**Version note**. The installers below download v0.3.1. In the 0.4.0 development build, `muse-ai login` connects to [Muse in your browser](https://muse.ai/). Direct questions go to the selected chat. Read replies there. For Model API access in 0.4.0, use `muse-ai api login` and `muse-ai prompt "QUESTION"`.
+
 ## Model access and automation
 
-Run `muse-ai login` for everyday use. The CLI verifies the key against the official model catalog and saves it in `muse-ai-cli/model-login.json` in your user configuration directory. Use `muse-ai logout` to remove the saved key, or the Meta dashboard to revoke the project key. Automation can supply `--key-file FILE` or `MODEL_API_KEY`. Lookup order is explicit key file, environment, CLI-saved key, then the legacy `~/.config/muse-ai-cli/model-api-key` file.
+Run `muse-ai api login` for Model API access. The CLI verifies the key against the official model catalog and saves it in `muse-ai-cli/model-login.json` in your user configuration directory. Use `muse-ai api logout` to remove the saved key, or the Meta dashboard to revoke the project key. Automation can supply `--key-file FILE` or `MODEL_API_KEY`. Lookup order is explicit key file, environment, CLI-saved key, then the legacy `~/.config/muse-ai-cli/model-api-key` file.
 
-Type a question directly after `muse-ai`. An unquoted first word such as `doctor` selects the built-in command. To ask about that exact word, use `muse-ai prompt "doctor"`. The explicit form also supports `--key-file` and piped input with `muse-ai prompt -`.
+Direct questions use the selected browser chat. An unquoted first word such as `doctor` selects the built-in command. To ask about that exact word, use `muse-ai prompt "doctor"`. The explicit form also supports `--key-file` and piped input with `muse-ai prompt -`.
 
 ```sh
 muse-ai "Write a short welcome for our developer group."
@@ -167,14 +169,14 @@ Install Go 1.23+ for the CLI. On macOS, build the helper with the Swift toolchai
 ```sh
 swift build -c release
 go build -o .build/muse-ai ./cli
-cp .build/release/muse-ai .build/muse-ai-native-0.3.1
+cp .build/release/muse-ai .build/muse-ai-native-0.4.0
 .build/muse-ai doctor
 ```
 
 ```powershell
 dotnet build Windows/MuseCli.csproj -c Release
 go build -o muse-ai.exe ./cli
-Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.3.1.exe
+Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.0.exe
 .\muse-ai.exe doctor
 ```
 
@@ -196,4 +198,4 @@ Windows PowerShell
 python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.3.1
 ```
 
-Run `go test -run TestDirectQuestions -v ./cli` to check the English and Chinese prompt payloads with mock replies. Native desktop checks use an owned window. The macOS fixture requires Accessibility and Screen Recording permissions.
+Run `go test -run TestExplicitModelPrompts -v ./cli` to check the English and Chinese prompt payloads with mock replies. Native desktop checks use an owned window. The macOS fixture requires Accessibility and Screen Recording permissions.
