@@ -2,11 +2,18 @@
 
 [Project overview and quick start](../README.md) · [繁體中文](developer.zh-Hant.md)
 
+![Project illustration of a blue terminal with a draft, a landscape print and film frames](../docs/images/muse-ai-studio.webp)
+
 ## Model access and automation
 
 Run `muse-ai login` for everyday use. The CLI verifies the key against the official model catalog and saves it in `muse-ai-cli/model-login.json` in your user configuration directory. Use `muse-ai logout` to remove the saved key, or the Meta dashboard to revoke the project key. Automation can supply `--key-file FILE` or `MODEL_API_KEY`. Lookup order is explicit key file, environment, CLI-saved key, then the legacy `~/.config/muse-ai-cli/model-api-key` file.
 
 Type a question directly after `muse-ai`. An unquoted first word such as `doctor` selects the built-in command. To ask about that exact word, use `muse-ai prompt "doctor"`. The explicit form also supports `--key-file` and piped input with `muse-ai prompt -`.
+
+```sh
+muse-ai "Write a short welcome for our developer group."
+muse-ai 幫我寫兩句開發者社群的歡迎詞
+```
 
 ### Turn screenshots into a short video
 
@@ -174,3 +181,19 @@ Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.3.1.exe
 ## Run the checks
 
 Pushes and pull requests run the macOS and Windows source checks. For one run that also downloads, reinstalls and tests the latest published CLI on both platforms, open **Actions → Platform checks → Run workflow** on `main`, or run `gh workflow run test.yml --ref main`. The default suite runs without a Meta key. Select `live_models` only to make one billable text request and one image request using the repository's `MODEL_API_KEY` Actions secret. [Platform checks](https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml)
+
+To test your installed v0.3.1 binary, run the command for your OS from the repository root with Python 3. It uses a temporary profile, checks the native helper, MCP replies and missing-key behavior, and reads both frames from the generated AVI.
+
+macOS
+
+```sh
+python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.3.1
+```
+
+Windows PowerShell
+
+```powershell
+python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.3.1
+```
+
+Run `go test -run TestDirectQuestions -v ./cli` to check the English and Chinese prompt payloads with mock replies. Native desktop checks use an owned window. The macOS fixture requires Accessibility and Screen Recording permissions.

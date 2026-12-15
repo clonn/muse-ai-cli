@@ -2,11 +2,18 @@
 
 [回到專案與快速開始](../README.zh-Hant.md) · [English](developer.md)
 
+![專案插畫：藍色終端機旁的草稿、風景相片與膠卷](../docs/images/muse-ai-studio.webp)
+
 ## 模型授權與自動化
 
 日常使用執行 `muse-ai login`。CLI 在官方模型清單端點驗證金鑰，再把它存入使用者設定目錄的 `muse-ai-cli/model-login.json`。執行 `muse-ai logout` 移除這份金鑰，撤銷專案金鑰則到 Meta 後台。自動化仍可傳入 `--key-file FILE` 或設定 `MODEL_API_KEY`。查找順序為明確指定的檔案、環境變數、CLI 儲存的金鑰，最後是舊版的 `~/.config/muse-ai-cli/model-api-key`。
 
 在 `muse-ai` 後直接輸入問題即可。如果第一個單字剛好是 `doctor` 等內建指令，CLI 會執行該指令。想問「doctor」這個詞時可用 `muse-ai prompt "doctor"`；指定金鑰檔或從管線讀取文字時，也可以使用原本的 `prompt` 寫法。
+
+```sh
+muse-ai "Write a short welcome for our developer group."
+muse-ai 幫我寫兩句開發者社群的歡迎詞
+```
 
 ### 將兩張截圖做成短片
 
@@ -174,3 +181,19 @@ Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.3.1.exe
 ## 重新執行測試
 
 推送或開啟 PR 時，GitHub 會測試 macOS 和 Windows 的原始碼建置。要連同最新公開版一起下載、重複安裝及測試，在 **Actions → Platform checks → Run workflow** 選 `main`，或執行 `gh workflow run test.yml --ref main`。預設測試無須 Meta 金鑰。勾選 `live_models` 才會使用儲存庫的 `MODEL_API_KEY` Actions secret，送出一次計費文字請求和一次計費產圖請求。[查看測試紀錄](https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml)
+
+下載 v0.3.1 的使用者可在儲存庫根目錄對已安裝的 CLI 執行下列測試。需要 Python 3。它使用暫存設定目錄，確認輔助程式、MCP 回應、缺少金鑰時的行為，也會讀取 AVI 檔裡的兩個影格。
+
+macOS
+
+```sh
+python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.3.1
+```
+
+Windows PowerShell
+
+```powershell
+python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.3.1
+```
+
+執行 `go test -run TestDirectQuestions -v ./cli` 可驗證上述英、中提示詞的請求內容與模擬回覆。桌面操作由原生測試視窗驗證；macOS 需要輔助使用與螢幕錄製權限。

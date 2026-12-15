@@ -67,9 +67,9 @@ func TestDirectQuestions(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"Write a short welcome."}, "Write a short welcome."},
+		{[]string{"Write a short welcome for our developer group."}, "Write a short welcome for our developer group."},
 		{[]string{"Write", "a", "short", "welcome."}, "Write a short welcome."},
-		{[]string{"幫我寫一句歡迎詞。"}, "幫我寫一句歡迎詞。"},
+		{[]string{"幫我寫兩句開發者社群的歡迎詞"}, "幫我寫兩句開發者社群的歡迎詞"},
 		{[]string{"data clear"}, "data clear"},
 		{[]string{"prompt", "doctor"}, "doctor"},
 	} {

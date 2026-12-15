@@ -1,8 +1,10 @@
 # muse-ai CLI
 
-在 Mac 或 Windows 的終端機使用 Muse。你可以請它寫一段社群短文、產生一張配圖，或在回報問題時只擷取指定的 App 視窗。這個獨立開發的 CLI 透過 Meta Model API 處理文字和圖片，透過作業系統操作桌面；使用時無須安裝 Muse.app。
+要為開發者社群寫歡迎詞？執行 `muse-ai 幫我寫兩句開發者社群的歡迎詞`，回答就會出現在終端機。你也可以為貼文產生 PNG，或把兩張截圖合成四秒短片。文字與圖片使用 Meta Model API，短片在本機合成。發行包內含桌面輔助程式，無須安裝 Muse.app。
 
 [English](README.md) · [圖文安裝指南](https://clonn.github.io/muse-ai-cli/zh-hant.html)
+
+![專案插畫：藍色終端機旁的草稿、風景相片與膠卷](docs/images/muse-ai-studio.webp)
 
 ## 安裝
 
@@ -32,7 +34,8 @@ muse-ai login
 ## 試試看
 
 ```sh
-muse-ai "用兩句話歡迎剛加入開發者社群的朋友。"
+muse-ai 幫我寫兩句開發者社群的歡迎詞
+muse-ai "Write a short welcome for our developer group."
 ```
 
 回答會直接顯示在終端機。想為這則短文配圖，可以選一個新的檔名：
@@ -46,3 +49,5 @@ muse-ai image generate --output welcome.png "一個小機器人在聚會門口�
 ![Mac 的草稿欄位，顯示 CLI 實際填入並讀回的內容](docs/images/mac-draft.png)
 
 影片合成、桌面指令、MCP、plugin、原始碼建置與 CI，請見[開發與進階使用指南](guides/developer.zh-Hant.md)。
+
+要用代理執行同一組指令，可載入 [muse-ai 技能](skills/muse-ai/SKILL.md)。安裝後可執行 `muse-ai --version`，v0.3.1 的輸出是 `muse-ai 0.3.1`。[查看發行包的雙平台測試結果](https://github.com/clonn/muse-ai-cli/actions/runs/49442008798)。

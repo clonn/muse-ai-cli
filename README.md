@@ -1,8 +1,10 @@
 # muse-ai CLI
 
-Use Muse from your terminal on Mac or Windows. Ask for a draft, save an image, or capture an app window for a bug report. This independent CLI uses Meta’s Model API for text and images and your operating system for desktop tasks. You can use it without installing Muse.app.
+Welcome new members to your developer group with `muse-ai "Write a short welcome for our developer group."`. Save an illustration for the post or turn two screenshots into a four-second clip. Text and images use Meta’s Model API. Video assembly runs locally. The release includes its desktop helper and runs independently of Muse.app.
 
 [繁體中文](README.zh-Hant.md) · [Installation guide](https://clonn.github.io/muse-ai-cli/)
+
+![Project illustration of a blue terminal with a draft, a landscape print and film frames](docs/images/muse-ai-studio.webp)
 
 ## Install
 
@@ -32,7 +34,8 @@ Your browser opens Meta’s **API keys** page. Sign in, choose **Create API key*
 ## Try it
 
 ```sh
-muse-ai "Write two friendly sentences welcoming new members to our developers group."
+muse-ai "Write a short welcome for our developer group."
+muse-ai 幫我寫兩句開發者社群的歡迎詞
 ```
 
 The answer appears in your terminal. To save an illustration for the same post, choose a new filename:
@@ -46,3 +49,5 @@ For desktop work, run `muse-ai doctor` to see which permissions are available. Y
 ![A Mac draft field showing the text that the CLI wrote and read back](docs/images/mac-draft.png)
 
 For video assembly, desktop commands, MCP, plugins, building from source and CI, see the [developer and advanced usage guide](guides/developer.md).
+
+Agents can run the same commands with the [muse-ai skill](skills/muse-ai/SKILL.md). After installation, `muse-ai --version` prints `muse-ai 0.3.1` for v0.3.1. [View both installer checks for this release](https://github.com/clonn/muse-ai-cli/actions/runs/49442008798).

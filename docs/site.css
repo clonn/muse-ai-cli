@@ -1,8 +1,62 @@
-:root{color-scheme:light;--paper:#f7f9fd;--ink:#192843;--blue:#2343af;--panel:#263b82;--ice:#ccecf8;--line:#ccd5e5;font:17px/1.55 "Instrument Sans","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
-*{box-sizing:border-box}body{margin:0}a{color:var(--blue);text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}:focus-visible{outline:3px solid #c25c19;outline-offset:4px}
-header,main,footer{width:min(1120px,91%);margin:auto}header,nav,.platforms,footer{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap}header{justify-content:space-between;padding:1.3rem 0}.brand{font-size:1.18rem;font-weight:750;letter-spacing:-.045em;text-decoration:none;color:var(--ink)}nav a{font-size:.9rem}
-.hero{background:var(--panel);color:white;border-radius:1.6rem;padding:clamp(2rem,5.7vw,5rem);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2rem;min-height:21rem}.hero h1{font-size:clamp(2.5rem,5.1vw,4.5rem);line-height:1.02;letter-spacing:-.055em;margin:0;text-wrap:balance}.hero p{max-width:36ch;color:#e4eafa}
-.transcript{border-left:3px solid #81c5df;padding:1rem 0 1rem 1.5rem;overflow-wrap:anywhere}.transcript code{color:white;font-size:clamp(.88rem,1.45vw,1.15rem)}.transcript samp{display:block;white-space:pre-wrap;color:var(--ice);font-size:.84rem;margin-top:.6rem}.hero a{color:white}
-.guide{max-width:840px;margin:3rem auto}h2{font-size:clamp(1.65rem,3vw,2.3rem);line-height:1.15;letter-spacing:-.035em;margin:0 0 .7rem}h3{font-size:1.1rem;margin:1.4rem 0 .35rem}.platforms{gap:.4rem;margin-top:1.2rem}button{color:var(--blue);background:white;border:1px solid var(--line);border-radius:.55rem;padding:.55rem .9rem;font:inherit;cursor:pointer}button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}.command{background:#e8edf7;padding:1rem;border-radius:.6rem;display:flex;align-items:flex-start;gap:.8rem;justify-content:space-between}.command pre{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;margin:.12rem 0;font-size:.86rem}.command button{font-size:.78rem;padding:.24rem .5rem;flex:none}.guide section{margin-bottom:2.4rem}.guide p{max-width:74ch}.meta,footer{font-size:.88rem}footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem}.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;background:white}.notice{color:#425573}.platforms[hidden],[hidden]{display:none}
-@media(max-width:680px){.hero{grid-template-columns:1fr;gap:.7rem;min-height:0}.hero h1{max-width:13ch}.guide{margin-top:2rem}header{gap:.5rem}nav{gap:.75rem}.transcript{padding:.6rem 0 .6rem 1rem}.command{padding:.75rem;flex-wrap:wrap}}
-.hero-shot{margin:0;min-width:0}.hero-shot img{display:block;width:100%;height:auto;border-radius:.45rem}.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}@media(max-width:680px){.hero{grid-template-columns:1fr}.hero-shot{margin-top:1rem}}
+:root {
+  color-scheme: light;
+  --ink: #1c2256;
+  --blue: #253ec9;
+  --line: #d6daf4;
+  --tint: #f1f2ff;
+  font: 17px/1.58 "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: #fcfcff;
+}
+* { box-sizing: border-box }
+body, figure { margin: 0 }
+header, main, footer { width: min(1190px, 92%); margin-inline: auto }
+a { color: var(--blue); text-underline-offset: .24em }
+a:hover { text-decoration-thickness: 2px }
+:focus-visible { outline: 3px solid #b14e0d; outline-offset: 3px }
+header, header nav, footer, .actions, .platforms { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap }
+header { justify-content: space-between; padding: 1.1rem 0 }
+header a { text-decoration: none; color: var(--ink) }
+header a:hover, aside a:hover { text-decoration: underline }
+header nav, footer { font-size: .92rem }
+.brand { font-weight: 750; display: flex; gap: .5rem; align-items: center }
+.mark { background: var(--blue); color: white; font: bold 1.1rem/1 monospace; border-radius: .32rem; padding: .25rem .35rem }
+.hero { display: grid; grid-template-columns: 1fr 1.08fr; align-items: center; background: #e6e9ff; border-radius: 1.3rem; overflow: hidden }
+.intro { padding: clamp(1.5rem, 4vw, 3.8rem) }
+h1, h2, h3 { line-height: 1.12; text-wrap: balance }
+h1 { font-size: clamp(2.6rem, 5vw, 4.7rem); letter-spacing: -.06em; margin: 0 }
+:lang(zh-Hant) h1 { letter-spacing: -.035em; line-height: 1.18 }
+.hero p { max-width: 40ch; margin: 1rem 0 1.45rem }
+.project-art { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover }
+.actions { gap: 1.1rem; font-weight: 650 }
+.primary { background: var(--blue); border-radius: .45rem; padding: .65rem 1.1rem; text-decoration: none; color: white }
+.primary:hover { background: #172d9d }
+.guide-layout { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 3.5fr); gap: clamp(1.5rem, 5vw, 5rem); max-width: 1050px; margin: clamp(2rem, 5vw, 4.5rem) auto }
+aside nav { position: sticky; top: 1.3rem; display: grid; border-left: 2px solid var(--line); padding-left: 1rem; gap: .5rem }
+aside a { color: #454d78; font-size: .92rem; text-decoration: none }
+section { scroll-margin-top: 1.2rem }
+section + section { margin-top: 2.8rem; padding-top: 1.9rem; border-top: 1px solid var(--line) }
+h2 { margin: 0 0 .7rem; font-size: clamp(1.65rem, 3vw, 2.35rem); letter-spacing: -.03em }
+h3 { font-size: 1.15rem; margin-bottom: .3rem }
+p { max-width: 72ch }
+.platforms { gap: .25rem; width: fit-content; border-radius: .6rem; padding: .22rem; background: var(--tint) }
+button { background: transparent; color: var(--blue); padding: .45rem .85rem; border: 0; border-radius: .4rem; font: inherit; cursor: pointer }
+button[aria-pressed=true] { background: var(--ink); color: white }
+.command { background: var(--tint); padding: 1rem; border-radius: .5rem; display: flex; gap: .7rem; justify-content: space-between; align-items: flex-start }
+.command + .command { margin-top: .6rem }
+.command pre { margin: .12rem 0; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; font: .88rem/1.6 "IBM Plex Mono", ui-monospace, monospace }
+.command button { font-size: .78rem; padding: .25rem .55rem; border: 1px solid #c2c8ee; flex: none }
+.fixture { display: block; width: min(100%, 720px); height: auto }
+footer { border-top: 1px solid var(--line); padding: 1.4rem 0 2rem }
+footer span { font-weight: bold }
+.skip { position: absolute; left: -9999px }
+.skip:focus { left: 1rem; background: white }
+[hidden] { display: none !important }
+@media (max-width: 760px) {
+  header, header nav { gap: .7rem }
+  .hero { grid-template-columns: 1fr }
+  .project-art { max-height: 22rem; object-fit: contain; background: #bfc6ff }
+  .guide-layout { display: block }
+  aside { display: none }
+  .command { flex-wrap: wrap }
+}

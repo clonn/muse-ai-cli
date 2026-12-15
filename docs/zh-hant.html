@@ -1,19 +1,26 @@
 <!doctype html>
-<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>muse-ai CLI | 桌面操作與安裝指南</title>
-<link rel="alternate" hreflang="en" href="./"><link rel="alternate" hreflang="zh-Hant" href="zh-hant.html"><link rel="stylesheet" href="site.css">
-<body><a class="skip" href="#install">跳至安裝</a><header><a class="brand" href="./">muse-ai / cli</a><nav aria-label="主選單">
+<meta name="description" content="在 macOS 和 Windows 使用 muse-ai CLI 寫草稿、產圖與合成短片。">
+<meta property="og:title" content="muse-ai CLI"><meta property="og:image" content="https://clonn.github.io/muse-ai-cli/images/muse-ai-studio.webp">
+<link rel="alternate" hreflang="en" href="./"><link rel="alternate" hreflang="zh-Hant" href="zh-hant.html"><link rel="stylesheet" href="site.css"></head>
+<body><a class="skip" href="#install">跳至安裝</a><header><a class="brand" href="zh-hant.html"><span class="mark" aria-hidden="true">›_</span> muse-ai CLI</a><nav aria-label="主選單">
 <a href="#install">安裝</a><a href="#use">用法</a><a href="./" lang="en">English</a><a href="https://github.com/clonn/muse-ai-cli">GitHub</a></nav></header>
-<main><div class="hero"><div><h1>在終端機使用 Muse。</h1><p>用 Mac 或 Windows 寫草稿、產生配圖，或只擷取指定的 App 視窗。</p>
-<a href="#install">安裝 muse-ai</a></div><figure class="hero-shot"><img src="images/mac-draft.png" width="720" height="408" alt="Mac 原生示範視窗中的草稿欄位、CLI 回執與讀回結果"></figure></div>
-<div class="guide"><section id="install"><h2>安裝或更新</h2><p class="meta"><a id="release" href="https://github.com/clonn/muse-ai-cli/releases/tag/v0.3.1">v0.3.1 發行說明與下載</a></p>
+<main><div class="hero"><div class="intro"><h1>在終端機寫下第一份草稿。</h1><p>請 Muse 寫一段社群歡迎詞，為貼文產生配圖，或把兩張截圖合成短片。</p>
+<div class="actions"><a class="primary" href="#install">安裝 muse-ai</a><a href="#use">試用提示詞</a></div></div>
+<img class="project-art" src="images/muse-ai-studio.webp" width="1536" height="1024" alt="鈷藍色終端機旁放著草稿、風景相片和影片膠卷"></div>
+<div class="guide-layout"><aside><nav aria-label="本頁目錄"><a href="#install">安裝與更新</a><a href="#account">連接帳號</a><a href="#use">文字提示詞</a><a href="#image">產生配圖</a><a href="#clip">合成短片</a><a href="#desktop">桌面操作</a><a href="#testing">測試與技能</a></nav></aside><div class="guide"><section id="install"><h2>安裝或更新</h2><p class="meta"><a id="release" href="https://github.com/clonn/muse-ai-cli/releases/tag/v0.3.1">v0.3.1 發行說明與下載</a></p>
 <p>選擇你的平台。更新時再執行一次安裝程式，然後檢查版本。</p>
 <div class="platforms" hidden><button data-platform="mac" aria-pressed="true">macOS</button><button data-platform="win" aria-pressed="false">Windows</button></div>
 <div id="mac"><h3>macOS</h3><p>適用於 Apple Silicon、macOS 15 以上。在「終端機」執行。</p><div class="command"><pre><code>curl -fsSL https://github.com/clonn/muse-ai-cli/releases/latest/download/install.sh | /bin/sh</code></pre></div></div>
 <div id="win"><h3>Windows</h3><p id="win-state" hidden>請查看發行檔案，確認此版本提供 Windows 安裝程式。 <a href="https://github.com/clonn/muse-ai-cli/releases/latest">GitHub Releases</a></p><div id="win-command" ><p>適用於 Windows 11 x64。開啟 Windows PowerShell。如果系統限制執行腳本，可從發行頁下載 ZIP 並將兩個執行檔一起解壓縮。</p><div class="command"><pre><code>Invoke-WebRequest https://github.com/clonn/muse-ai-cli/releases/latest/download/install.ps1 -OutFile &quot;$env:TEMP\muse-install.ps1&quot; -ErrorAction Stop
-&amp; &quot;$env:TEMP\muse-install.ps1&quot;</code></pre></div></div></div></section>
+&amp; &quot;$env:TEMP\muse-install.ps1&quot;</code></pre></div></div></div><p>開啟新的終端機，確認已安裝的版本。</p><div class="command"><pre><code>muse-ai --version</code></pre></div></section>
 <section id="account"><h2>連接帳號</h2><div class="command"><pre><code>muse-ai login</code></pre></div><p>安裝後開啟新的終端機分頁。執行登入指令會開啟 Meta 的 API keys 頁面，登入、按 Create API key 並複製金鑰。回終端機貼上並按 Enter，看到 Connected to Meta 就完成了，下次開啟終端機可直接使用。</p></section>
-<section id="use"><h2>輸入第一句 prompt</h2><div class="command"><pre><code>muse-ai &quot;Write a short welcome for our developer group.&quot;</code></pre></div><p>回答會顯示在終端機，API 使用費計入你的 Meta 專案。</p></section>
-<section><h2>在終端機產圖</h2><p>登入後即可送出提示詞並儲存 PNG。此指令無須開啟 Muse.app 或瀏覽器，成功生成會使用專案計費。</p><div class="command"><pre><code>muse-ai image generate --output guide.png &quot;Muse at a desktop terminal&quot;</code></pre></div></section>
-<section><h2>將截圖做成短片</h2><p>下載兩張畫面，在本機執行以下指令，即可產生四秒影片。 <a download href="images/mac-window.png">第一張</a> · <a download href="images/mac-draft.png">第二張</a> · <a download href="images/draft-review.avi">影片成品</a></p><div class="command"><pre><code>muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.png</code></pre></div></section><section><h2>版本紀錄</h2><p>每個版本的發行頁都有下載、檢查碼及變更說明。查詢特定版本的指令時，請使用相同標籤的指南。</p><a href="https://github.com/clonn/muse-ai-cli/releases">所有版本</a> · <a id="manual" href="https://github.com/clonn/muse-ai-cli/blob/v0.3.1/README.zh-Hant.md">指令指南</a></section></div></main>
+<section id="use"><h2>輸入第一句 prompt</h2><p>登入後即可直接在 muse-ai 後面輸入問題。以下兩種寫法都可以。</p><div class="command"><pre><code>muse-ai &quot;Write a short welcome for our developer group.&quot;</code></pre></div><div class="command"><pre><code>muse-ai 幫我寫兩句開發者社群的歡迎詞</code></pre></div><p>回答會顯示在終端機，API 使用費計入你的 Meta 專案。</p></section>
+<section id="image"><h2>在終端機產圖</h2><p>登入後即可送出提示詞並儲存 PNG。此指令無須開啟 Muse.app 或瀏覽器，成功生成會使用專案計費。</p><div class="command"><pre><code>muse-ai image generate --output guide.png &quot;Muse at a desktop terminal&quot;</code></pre></div></section>
+<section id="clip"><h2>將截圖做成短片</h2><p>下載兩張畫面，在本機執行以下指令，即可產生四秒影片。 <a download href="images/mac-window.png">第一張</a> · <a download href="images/mac-draft.png">第二張</a> · <a download href="images/draft-review.avi">影片成品</a></p><div class="command"><pre><code>muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.png</code></pre></div></section>
+<section id="desktop"><h2>讀回視窗中的草稿</h2><p>桌面操作使用獨立的 Muse 瀏覽器登入。執行 muse-ai doctor 可檢查權限。下圖是 Mac 測試視窗，顯示 CLI 寫入欄位後讀回的草稿。</p>
+<img class="fixture" src="images/mac-draft.png" width="720" height="408" loading="lazy" alt="自建 Mac 測試視窗中的審閱欄位與 CLI 操作回執"></section>
+<section id="testing"><h2>測試與代理技能</h2><p>平台測試在 macOS 與 Windows 執行公開 CLI 指令。預設測試使用模擬模型回應。實際文字與圖片服務測試需要 Meta 專案金鑰。</p><p><a href="https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml">平台測試紀錄</a> · <a href="https://github.com/clonn/muse-ai-cli/actions/workflows/release-check.yml">發行包測試紀錄</a></p>
+<p>本機代理可搭配 muse-ai 技能撰寫草稿與檢查視窗。 <a href="https://github.com/clonn/muse-ai-cli/blob/main/skills/muse-ai/SKILL.md">使用技能</a> · <a href="https://github.com/clonn/muse-ai-cli/blob/main/guides/developer.zh-Hant.md">代理設定與測試指令</a></p></section><section><h2>版本紀錄</h2><p>每個版本的發行頁都有下載、檢查碼及變更說明。查詢特定版本的指令時，請使用相同標籤的指南。</p><a href="https://github.com/clonn/muse-ai-cli/releases">所有版本</a> · <a id="manual" href="https://github.com/clonn/muse-ai-cli/blob/v0.3.1/README.zh-Hant.md">指令指南</a></section></div></div></main>
 <footer><span>muse-ai CLI</span><a href="https://github.com/clonn/muse-ai-cli/blob/main/guides/developer.zh-Hant.md">開發與進階指南</a><a href="https://github.com/clonn/muse-ai-cli/issues">回報問題</a></footer><script defer src="site.js"></script></body></html>

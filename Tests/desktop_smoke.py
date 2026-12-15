@@ -36,6 +36,21 @@ app.run()
 def result(*args):
     return json.loads(subprocess.check_output([CLI, *args], text=True, timeout=15))
 
+def act_on_fresh_tree(pid, action, attribute, value, *args):
+    # The fixture can finish laying out between observation and dispatch.
+    for _ in range(5):
+        tree = result("ui", "tree", pid)
+        element = next(x for x in tree["nodes"] if x.get(attribute) == value)
+        proc = subprocess.run([CLI, "ui", action, pid, tree["snapshot"], element["path"], *args],
+                              capture_output=True, text=True, timeout=15)
+        if proc.returncode == 0:
+            return tree
+        if "Window or element tree changed" not in proc.stderr:
+            raise RuntimeError(proc.stderr)
+        time.sleep(.1)
+    raise RuntimeError("Could not obtain a stable test window.")
+
+
 def test():
     permissions = result("doctor")
     if not (permissions["screen_recording"] and permissions["accessibility"]):
@@ -66,27 +81,14 @@ def test():
             png = root / "fixture.png"
             result("window", "capture", str(window["id"]), str(png))
             assert png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
-            tree = result("ui", "tree", pid)
-            field = next(x for x in tree["nodes"] if x["role"] == "AXTextField")
-            result("ui", "set", pid, tree["snapshot"], field["path"], "fixture changed")
+            tree = act_on_fresh_tree(pid, "set", "role", "AXTextField", "fixture changed")
             after = result("ui", "tree", pid)
             assert any(x.get("value") == "fixture changed" for x in after["nodes"])
             button = next(x for x in after["nodes"] if x["title"] == "Confirm fixture")
             stale = subprocess.run([CLI, "ui", "press", pid, tree["snapshot"], button["path"]], capture_output=True)
-            assert stale.returncode != 0 and not marker.exists()
-            # The test application may settle after its value changes. Re-observe only
-            # when the CLI explicitly rejected the action before dispatch.
-            for _ in range(4):
-                fresh = result("ui", "tree", pid)
-                button = next(x for x in fresh["nodes"] if x["title"] == "Confirm fixture")
-                press = subprocess.run([CLI, "ui", "press", pid, fresh["snapshot"], button["path"]],
-                                       capture_output=True, text=True, timeout=15)
-                if press.returncode == 0:
-                    break
-                if "Window or element tree changed" not in press.stderr or marker.exists():
-                    raise RuntimeError(press.stderr)
-            else:
-                raise RuntimeError("Could not obtain a stable test window.")
+            assert stale.returncode != 0 and b"Window or element tree changed" in stale.stderr
+            assert not marker.exists()
+            act_on_fresh_tree(pid, "press", "title", "Confirm fixture")
             for _ in range(30):
                 if marker.exists():
                     break
