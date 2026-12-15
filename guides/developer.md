@@ -6,9 +6,11 @@
 
 Run `muse-ai login` for everyday use. The CLI verifies the key against the official model catalog and saves it in `muse-ai-cli/model-login.json` in your user configuration directory. Use `muse-ai logout` to remove the saved key, or the Meta dashboard to revoke the project key. Automation can supply `--key-file FILE` or `MODEL_API_KEY`. Lookup order is explicit key file, environment, CLI-saved key, then the legacy `~/.config/muse-ai-cli/model-api-key` file.
 
+Type a question directly after `muse-ai`. An unquoted first word such as `doctor` selects the built-in command. To ask about that exact word, use `muse-ai prompt "doctor"`. The explicit form also supports `--key-file` and piped input with `muse-ai prompt -`.
+
 ### Turn screenshots into a short video
 
-Capture two equal-size windows or download the two example PNGs below. This local command turns them into a silent, four-second MJPEG AVI. Use a new filename each time. For a video idea, first use `muse-ai prompt "Write a two-shot storyboard for a desktop demo."` This version assembles supplied frames and has no text-to-video model command.
+Capture two equal-size windows or download the two example PNGs below. This local command turns them into a silent, four-second MJPEG AVI. Use a new filename each time. For a video idea, first use `muse-ai "Write a two-shot storyboard for a desktop demo."` This version assembles supplied frames and has no text-to-video model command.
 
 ```sh
 muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.png
@@ -18,7 +20,7 @@ muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.pn
 
 ### Draft a LINE community post
 
-Run `muse-ai prompt "Draft a 50-word LINE community post inviting developers to share their first CLI demo."` Open the intended chat, use `muse-ai ui tree PID` to find its editor, and put the reviewed text into it with `ui set` as shown below. Read the tree again to verify the group and draft. If the app exposes its Send button, use `muse-ai ui press PID FRESH_SNAPSHOT SEND_PATH` when ready and verify the posted message in the conversation. Control availability varies by LINE version. The prompt by itself only produces text.
+Run `muse-ai "Draft a 50-word LINE community post inviting developers to share their first CLI demo."` Open the intended chat, use `muse-ai ui tree PID` to find its editor, and put the reviewed text into it with `ui set` as shown below. Read the tree again to verify the group and draft. If the app exposes its Send button, use `muse-ai ui press PID FRESH_SNAPSHOT SEND_PATH` when ready and verify the posted message in the conversation. Control availability varies by LINE version. The prompt by itself only produces text.
 
 ### Capture one window for a bug report
 
@@ -158,14 +160,14 @@ Install Go 1.23+ for the CLI. On macOS, build the helper with the Swift toolchai
 ```sh
 swift build -c release
 go build -o .build/muse-ai ./cli
-cp .build/release/muse-ai .build/muse-ai-native-0.3.0
+cp .build/release/muse-ai .build/muse-ai-native-0.3.1
 .build/muse-ai doctor
 ```
 
 ```powershell
 dotnet build Windows/MuseCli.csproj -c Release
 go build -o muse-ai.exe ./cli
-Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.3.0.exe
+Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.3.1.exe
 .\muse-ai.exe doctor
 ```
 

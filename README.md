@@ -32,7 +32,7 @@ Your browser opens Meta’s **API keys** page. Sign in, choose **Create API key*
 ## Try it
 
 ```sh
-muse-ai prompt "Write two friendly sentences welcoming new members to our developers group."
+muse-ai "Write two friendly sentences welcoming new members to our developers group."
 ```
 
 The answer appears in your terminal. To save an illustration for the same post, choose a new filename:

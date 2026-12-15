@@ -12,6 +12,15 @@ import (
 	"strings"
 )
 
+func printAnswer(ctx context.Context, args []string) error {
+	answer, err := prompt(ctx, args, modelClient())
+	if err != nil {
+		return err
+	}
+	fmt.Println(answer)
+	return nil
+}
+
 func prompt(ctx context.Context, args []string, client *http.Client) (string, error) {
 	flags := flag.NewFlagSet("prompt", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)

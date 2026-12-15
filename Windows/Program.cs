@@ -76,7 +76,7 @@ internal static class Program {
         try {
             Desktop.SetDpiAware();
             object result;
-            if (a.SequenceEqual(new[]{"--version"})) {Console.WriteLine("muse-ai 0.3.0");return 0;}
+            if (a.SequenceEqual(new[]{"--version"})) {Console.WriteLine("muse-ai 0.3.1");return 0;}
             if (a.SequenceEqual(new[]{"doctor"})) result=new {ui_automation=true,interactive_desktop=Environment.UserInteractive,requires_muse_app_for_desktop_commands=false};
             else if (a.Length==3 && a[0]=="browser" && (a[1]=="probe" || a[1]=="open")) result=Browser(a[1],a[2]);
             else if (a.SequenceEqual(new[]{"app","list"})) result=Desktop.Apps();

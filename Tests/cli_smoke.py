@@ -85,6 +85,10 @@ def check_cli(executable, expected_version, root):
 
     run("prompt", "fixture", success=False)
     assert (state / "error.json").is_file()
+    if tuple(map(int, version.split("."))) >= (0, 3, 1):
+        for args in [("Write a short welcome",), ("Write", "a", "short", "welcome")]:
+            run(*args, success=False)
+            assert json.loads((state / "error.json").read_text())["code"] == "image_auth_required"
     png = root / "missing-key.png"
     run("image", "generate", "--output", str(png), "fixture", success=False)
     assert not png.exists()

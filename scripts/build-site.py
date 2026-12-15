@@ -19,7 +19,7 @@ for zh in (False, True):
         return '<div class="command"><pre><code>' + escape(s) + '</code></pre></div>'
     install = 'curl -fsSL '+repo+'/releases/latest/download/install.sh | /bin/sh'
     windows = 'Invoke-WebRequest '+repo+'/releases/latest/download/install.ps1 -OutFile "$env:TEMP\\muse-install.ps1" -ErrorAction Stop\n& "$env:TEMP\\muse-install.ps1"'
-    first_cmd = command('muse-ai prompt "Write a short welcome for our developer group."')
+    first_cmd = command('muse-ai "Write a short welcome for our developer group."')
     video_cmd = command('muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.png')
     image_cmd = command('muse-ai image generate --output guide.png "Muse at a desktop terminal"')
     content = f'''<!doctype html>

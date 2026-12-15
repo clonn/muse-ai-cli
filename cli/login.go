@@ -83,6 +83,6 @@ func login(timeout time.Duration) error {
 	if e = verifyAndSaveKey(ctx, modelClient(), key); e != nil {
 		return e
 	}
-	fmt.Println(`Connected to Meta. Try: muse-ai prompt "Hello!"`)
+	fmt.Println(`Connected to Meta. Try: muse-ai "Hello!"`)
 	return nil
 }

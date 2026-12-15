@@ -64,7 +64,7 @@ jobs:
         run: |
           if [ "$GITHUB_REF" != refs/heads/main ]; then echo "Run live model checks from main."; exit 1; fi
           if [ -z "$MODEL_API_KEY" ]; then echo "Set the MODEL_API_KEY Actions secret to run this check."; exit 1; fi
-          "$CLI_PATH" prompt 'Reply with the single word ready.' > "$RUNNER_TEMP/reply.txt"
+          "$CLI_PATH" 'Reply with the single word ready.' > "$RUNNER_TEMP/reply.txt"
           python3 -c 'import pathlib,sys; assert pathlib.Path(sys.argv[1]).read_text().strip()' "$RUNNER_TEMP/reply.txt"
           "$CLI_PATH" image generate --output "$RUNNER_TEMP/live-test.png" "A solid blue circle on white"
           sips -s format jpeg "$RUNNER_TEMP/live-test.png" --out "$RUNNER_TEMP/live-test.jpg"

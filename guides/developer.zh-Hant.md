@@ -6,9 +6,11 @@
 
 日常使用執行 `muse-ai login`。CLI 在官方模型清單端點驗證金鑰，再把它存入使用者設定目錄的 `muse-ai-cli/model-login.json`。執行 `muse-ai logout` 移除這份金鑰，撤銷專案金鑰則到 Meta 後台。自動化仍可傳入 `--key-file FILE` 或設定 `MODEL_API_KEY`。查找順序為明確指定的檔案、環境變數、CLI 儲存的金鑰，最後是舊版的 `~/.config/muse-ai-cli/model-api-key`。
 
+在 `muse-ai` 後直接輸入問題即可。如果第一個單字剛好是 `doctor` 等內建指令，CLI 會執行該指令。想問「doctor」這個詞時可用 `muse-ai prompt "doctor"`；指定金鑰檔或從管線讀取文字時，也可以使用原本的 `prompt` 寫法。
+
 ### 將兩張截圖做成短片
 
-準備兩張尺寸相同的截圖，或下載下方範例。這個指令會在本機輸出一段四秒的無聲 MJPEG AVI，每張圖停留兩秒。輸出時請選用新的檔名。需要分鏡時可先執行 `muse-ai prompt "替桌面操作示範寫兩個鏡頭的分鏡"`。本版可將提供的畫面合成影片，尚無文字直接生成動態影像的模型指令。
+準備兩張尺寸相同的截圖，或下載下方範例。這個指令會在本機輸出一段四秒的無聲 MJPEG AVI，每張圖停留兩秒。輸出時請選用新的檔名。需要分鏡時可先執行 `muse-ai "替桌面操作示範寫兩個鏡頭的分鏡"`。本版可將提供的畫面合成影片，尚無文字直接生成動態影像的模型指令。
 
 ```sh
 muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.png
@@ -18,7 +20,7 @@ muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.pn
 
 ### 在 LINE 社群發一則短文
 
-執行 `muse-ai prompt "幫我寫一段 80 字以內的 LINE 社群短文，邀請大家分享第一個 CLI 作品。"`。打開目標社群，以 `muse-ai ui tree PID` 找到輸入欄，照下方範例用 `ui set` 放入已檢查過的短文。重新讀取畫面，確認社群名稱與草稿。如果該版本的 LINE 有提供可操作的傳送按鈕，準備好時執行 `muse-ai ui press PID FRESH_SNAPSHOT SEND_PATH`，再確認短文已出現在對話裡。單獨執行 prompt 只會產生文字。
+執行 `muse-ai "幫我寫一段 80 字以內的 LINE 社群短文，邀請大家分享第一個 CLI 作品。"`。打開目標社群，以 `muse-ai ui tree PID` 找到輸入欄，照下方範例用 `ui set` 放入已檢查過的短文。重新讀取畫面，確認社群名稱與草稿。如果該版本的 LINE 有提供可操作的傳送按鈕，準備好時執行 `muse-ai ui press PID FRESH_SNAPSHOT SEND_PATH`，再確認短文已出現在對話裡。單獨執行 prompt 只會產生文字。
 
 ### 回報問題時只擷取一個視窗
 
@@ -158,14 +160,14 @@ CLI 使用 Go 1.23 以上。macOS 另需 Swift 工具鏈與 macOS 15 SDK，Windo
 ```sh
 swift build -c release
 go build -o .build/muse-ai ./cli
-cp .build/release/muse-ai .build/muse-ai-native-0.3.0
+cp .build/release/muse-ai .build/muse-ai-native-0.3.1
 .build/muse-ai doctor
 ```
 
 ```powershell
 dotnet build Windows/MuseCli.csproj -c Release
 go build -o muse-ai.exe ./cli
-Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.3.0.exe
+Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.3.1.exe
 .\muse-ai.exe doctor
 ```
 

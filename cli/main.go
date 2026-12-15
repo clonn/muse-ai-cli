@@ -13,8 +13,9 @@ import (
 	"time"
 )
 
-const version = "0.3.0"
-const help = `muse-ai [--timeout SECONDS] [--report-errors] COMMAND
+const version = "0.3.1"
+const help = `muse-ai "YOUR QUESTION"
+muse-ai [--timeout SECONDS] [--report-errors] COMMAND
   login | logout                connect or forget the Model API key
   prompt [--key-file FILE] "QUESTION" | prompt -
   video assemble --output FILE.avi [--seconds 2] FRAME.png ...
@@ -209,13 +210,28 @@ func doctor(ctx context.Context) fields {
 func run(args []string, timeout time.Duration) error {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	if len(args) > 0 && args[0] == "prompt" {
-		answer, e := prompt(ctx, args[1:], modelClient())
-		if e != nil {
+	if len(args) == 0 {
+		if _, e := auth(ctx, "login"); e != nil {
 			return e
 		}
-		fmt.Println(answer)
+		fmt.Println(help)
 		return nil
+	}
+	switch args[0] {
+	case "prompt":
+		return printAnswer(ctx, args[1:])
+	case "app", "window", "ui", "access", "calendar", "reminders", "contacts", "editor", "markdown", "inspect", "features":
+		if _, e := auth(ctx, "login"); e != nil {
+			return e
+		}
+		return passthrough(args)
+	case "login", "logout", "version", "--version", "help", "-h", "--help", "video", "image", "auth", "data", "doctor", "mcp":
+		// Built-in commands take precedence over free text.
+	default:
+		if strings.HasPrefix(args[0], "-") {
+			return failure("invalid_arguments", "Unknown option. Run muse-ai --help.")
+		}
+		return printAnswer(ctx, []string{"--", strings.Join(args, " ")})
 	}
 	if len(args) >= 2 && args[0] == "video" && args[1] == "assemble" {
 		receipt, e := assemble(args[2:])
@@ -232,10 +248,6 @@ func run(args []string, timeout time.Duration) error {
 		return imageCommand(ctx, args[2:])
 	}
 	command := strings.Join(args, " ")
-	// Quoted command names must never alias a multi-argument form.
-	if len(args) > 0 && strings.ContainsAny(args[0], " \t\n") {
-		return failure("invalid_arguments", "Invalid command name. Run muse-ai --help.")
-	}
 	switch command {
 	case "login":
 		return login(timeout)
@@ -286,21 +298,7 @@ func run(args []string, timeout time.Duration) error {
 	case "mcp":
 		return serveMCP()
 	}
-	if len(args) > 0 {
-		switch args[0] {
-		case "app", "window", "ui", "access", "calendar", "reminders", "contacts", "editor", "markdown", "inspect", "features":
-		default:
-			return failure("invalid_arguments", "Unknown command or arguments. Run muse-ai --help.")
-		}
-	}
-	if _, e := auth(ctx, "login"); e != nil {
-		return e
-	}
-	if len(args) == 0 {
-		fmt.Println(help)
-		return nil
-	}
-	return passthrough(args)
+	return failure("invalid_arguments", "Unknown command or arguments. Run muse-ai --help.")
 }
 func main() {
 	args := os.Args[1:]
