@@ -32,17 +32,19 @@ muse-ai login
 muse-ai
 ```
 
-執行 `muse-ai` 進入終端機對話介面。按 Enter 再按 **y** 送出。TUI 會顯示從分頁讀回的回覆。若等候逾時，請先查看網頁對話再重試。
+執行 `muse-ai` 進入終端機對話介面。按 Enter 直接送出。輸入框固定在底部，回覆會在上方逐步更新。等待時可先打下一句。若等候逾時，請先查看網頁對話再重試。
 
 | 操作 | 快捷鍵 |
 | --- | --- |
 | 貼上文字或一張圖片 | Ctrl+V、Mac 的 Option+V 或 `/paste` |
 | 換行 | Ctrl+J |
-| 移除待送圖片 | Esc |
-| 切換按 Enter 直接送出 | `/yolo` 或以 `muse-ai --yolo` 啟動 |
+| 上下捲動對話 | Page Up / Page Down |
+| 回到最新回覆 | End |
+| 移除待送圖片或停止等待回覆 | Esc |
+| 切換送出前確認 | `/yolo` |
 | 離開 | `/exit` |
 
-貼上圖片後輸入訊息，送出前請保留剪貼簿中的圖片。YOLO 會略過本機的送出確認，Muse 的任務核准由網頁處理。
+貼上圖片後輸入訊息，送出前請保留剪貼簿中的圖片。若希望送出前先確認，輸入 `/yolo`，Muse 的任務核准由網頁處理。
 
 ## 傳送單則訊息
 
@@ -73,4 +75,4 @@ muse-ai image generate --output welcome.png "一個小機器人在聚會門口�
 
 影片合成、桌面指令、MCP、plugin、原始碼建置與 CI，請見[開發與進階使用指南](guides/developer.zh-Hant.md)。
 
-要用代理執行同一組指令，可載入 [muse-ai 技能](skills/muse-ai/SKILL.md)。安裝後可執行 `muse-ai --version`，v0.4.0 的輸出是 `muse-ai 0.4.0`。[查看發行包的雙平台測試結果](https://github.com/clonn/muse-ai-cli/actions/workflows/release-check.yml)。
+要用代理執行同一組指令，可載入 [muse-ai 技能](skills/muse-ai/SKILL.md)。安裝後可執行 `muse-ai --version`，v0.4.1 的輸出是 `muse-ai 0.4.1`。[查看發行包的雙平台測試結果](https://github.com/clonn/muse-ai-cli/actions/workflows/release-check.yml)。

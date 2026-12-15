@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-const version = "0.4.0"
-const help = `muse-ai [--yolo]               interactive browser chat (--yolo sends on Enter)
+const version = "0.4.1"
+const help = `muse-ai [--yolo]               interactive browser chat (Enter sends, Ctrl+J adds a line)
 muse-ai "YOUR QUESTION"
 muse-ai [--timeout SECONDS] [--report-errors] COMMAND
   login | logout                sign in or out at https://muse.ai/
@@ -213,7 +213,7 @@ func run(args []string, timeout time.Duration) error {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	if len(args) == 0 || (len(args) == 1 && args[0] == "--yolo") {
-		return interactive(timeout, len(args) == 1)
+		return interactive(timeout)
 	}
 	switch args[0] {
 	case "prompt":

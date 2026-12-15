@@ -6,17 +6,19 @@
 
 Run `muse-ai login` to open or verify [Muse](https://muse.ai/). Keep the intended conversation selected, with an empty message field. Use Chrome, Safari or Edge on Mac and Edge or Chrome on Windows. On macOS, enable your terminal under **System Settings → Privacy & Security → Accessibility**. Cookies stay in the browser.
 
-Run `muse-ai` to chat in the terminal. Press Enter, then **y** to send. The TUI displays the reply when it can read it from the selected tab. If it times out, check the conversation before retrying.
+Run `muse-ai` to chat in the terminal. Press Enter to send. The input stays at the bottom. Watch the reply update above it while you draft your next message. If it times out, check the conversation before retrying.
 
 | Action | Shortcut |
 | --- | --- |
 | Paste text or one image | Ctrl+V, Option+V on Mac, or `/paste` |
 | Add a line | Ctrl+J |
-| Remove the pending image | Esc |
-| Toggle send on Enter | `/yolo` or start with `muse-ai --yolo` |
+| Scroll back or forward | Page Up / Page Down |
+| Follow the latest output | End |
+| Remove a pending image or stop waiting for a reply | Esc |
+| Toggle send confirmation | `/yolo` |
 | Leave the TUI | `/exit` |
 
-Keep the image on the clipboard until you send it with a message. YOLO skips the local send confirmation. Muse handles task approvals in the browser.
+Keep the image on the clipboard until you send it with a message. Use `/yolo` to require confirmation before sending. Muse handles task approvals in the browser.
 
 ## Model access and automation
 
@@ -181,14 +183,14 @@ Install Go 1.23+ for the CLI. On macOS, build the helper with the Swift toolchai
 ```sh
 swift build -c release
 go build -o .build/muse-ai ./cli
-cp .build/release/muse-ai .build/muse-ai-native-0.4.0
+cp .build/release/muse-ai .build/muse-ai-native-0.4.1
 .build/muse-ai doctor
 ```
 
 ```powershell
 dotnet build Windows/MuseCli.csproj -c Release
 go build -o muse-ai.exe ./cli
-Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.0.exe
+Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.1.exe
 .\muse-ai.exe doctor
 ```
 
@@ -196,18 +198,18 @@ Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.0.exe
 
 Pushes and pull requests run the macOS and Windows source checks. For one run that also downloads, reinstalls and tests the latest published CLI on both platforms, open **Actions → Platform checks → Run workflow** on `main`, or run `gh workflow run test.yml --ref main`. The default suite runs without a Meta key. Select `live_models` only to make one billable text request and one image request using the repository's `MODEL_API_KEY` Actions secret. [Platform checks](https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml)
 
-To test your installed v0.4.0 binary, run the command for your OS from the repository root with Python 3. It uses a temporary profile, checks the native helper, MCP replies and missing-key behavior, and reads both frames from the generated AVI.
+To test your installed v0.4.1 binary, run the command for your OS from the repository root with Python 3. It uses a temporary profile, checks the native helper, MCP replies and missing-key behavior, and reads both frames from the generated AVI.
 
 macOS
 
 ```sh
-python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.4.0
+python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.4.1
 ```
 
 Windows PowerShell
 
 ```powershell
-python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.4.0
+python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.4.1
 ```
 
 Run `go test -run TestExplicitModelPrompts -v ./cli` to check the English and Chinese prompt payloads with mock replies. Native desktop checks use an owned window. The macOS fixture requires Accessibility and Screen Recording permissions.

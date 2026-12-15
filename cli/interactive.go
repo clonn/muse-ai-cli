@@ -11,8 +11,10 @@ import (
 	"unicode"
 
 	"github.com/charmbracelet/bubbles/textarea"
+	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 	"golang.org/x/term"
 )
 
@@ -25,6 +27,12 @@ type chatResult struct {
 	err    error
 }
 type chatUI struct {
+	history             viewport.Model
+	entries             []transcriptEntry
+	width, height       int
+	started             time.Time
+	cancel              context.CancelFunc
+	publish             func(tea.Msg)
 	input               textarea.Model
 	browser             string
 	timeout             time.Duration
@@ -36,7 +44,7 @@ type chatUI struct {
 
 var accent = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("75"))
 
-func interactive(timeout time.Duration, yolo bool) error {
+func interactive(timeout time.Duration) error {
 	if !term.IsTerminal(int(os.Stdin.Fd())) || !term.IsTerminal(int(os.Stdout.Fd())) {
 		return failure("invalid_arguments", "Open an interactive terminal or pass a quoted question to muse-ai.")
 	}
@@ -48,47 +56,145 @@ func interactive(timeout time.Duration, yolo bool) error {
 	}
 	lifetime, stop := context.WithCancel(context.Background())
 	defer stop()
-	ui := newChatUI(lifetime, session.Browser, timeout, yolo)
-	_, err = tea.NewProgram(ui).Run()
+	ui := newChatUI(lifetime, session.Browser, timeout)
+	program := tea.NewProgram(ui, tea.WithAltScreen(), tea.WithMouseCellMotion())
+	ui.publish = program.Send
+	_, err = program.Run()
 	return err
 }
 
-func newChatUI(ctx context.Context, browser string, timeout time.Duration, yolo bool) *chatUI {
+func newChatUI(ctx context.Context, browser string, timeout time.Duration) *chatUI {
 	input := textarea.New()
 	input.ShowLineNumbers = false
-	input.Prompt = "  › "
+	input.SetPromptFunc(4, func(line int) string {
+		if line == 0 {
+			return "  › "
+		}
+		return "    "
+	})
+	input.MaxWidth = 0
+	background := lipgloss.AdaptiveColor{Light: "255", Dark: "236"}
+	input.FocusedStyle.Base = input.FocusedStyle.Base.Background(background)
+	input.FocusedStyle.Text = input.FocusedStyle.Text.Background(background)
+	input.FocusedStyle.CursorLine = input.FocusedStyle.CursorLine.Background(background)
+	input.FocusedStyle.Prompt = accent.Background(background)
+	input.FocusedStyle.Placeholder = input.FocusedStyle.Placeholder.Background(background)
 	input.Placeholder = "Ask Muse…"
 	input.CharLimit = 0
 	input.MaxHeight = 0
 	input.SetHeight(3)
 	input.Focus()
-	return &chatUI{ctx: ctx, input: input, browser: browser, timeout: timeout, yolo: yolo}
+	ui := &chatUI{ctx: ctx, input: input, browser: browser, timeout: timeout, yolo: true, history: viewport.New(80, 19)}
+	ui.resize(80, 24)
+	return ui
 }
 func (m *chatUI) Init() tea.Cmd { return textarea.Blink }
-func (m *chatUI) View() string {
-	mode := "Confirm before sending"
-	if m.yolo {
-		mode = "YOLO · Enter sends"
+
+type transcriptEntry struct {
+	label, text string
+}
+
+type replyProgress string
+type elapsedTick time.Time
+
+func (m *chatUI) resize(width, height int) {
+	follow := m.history.AtBottom()
+	m.width, m.height = max(1, width), max(1, height)
+	m.input.SetWidth(max(6, m.width))
+	m.input.SetHeight(min(3, max(1, m.height-6)))
+	m.history.Width = m.width
+	m.history.Height = max(1, m.height-m.input.Height()-2)
+	m.refreshHistory(follow)
+}
+
+func (m *chatUI) refreshHistory(follow bool) {
+	var blocks []string
+	if len(m.entries) == 0 {
+		blocks = append(blocks, accent.Render("  ›_ Muse CLI "+version))
 	}
-	header := accent.Render("  ›_ Muse CLI "+version) + "   " + mode
-	if m.busy {
-		return header + "\n  Waiting for Muse…   Ctrl+C exits\n"
+	for _, entry := range m.entries {
+		if entry.text == "" {
+			continue
+		}
+		prefix := accent.Render(entry.label)
+		content := strings.ReplaceAll(entry.text, "\t", "    ")
+		wrapped := ansi.Wrap(content, max(1, m.width-4), "")
+		body := strings.ReplaceAll(wrapped, "\n", "\n    ")
+		blocks = append(blocks, "  "+prefix+" "+body)
+	}
+	m.history.SetContent(strings.Join(blocks, "\n\n"))
+	if follow {
+		m.history.GotoBottom()
+	} else {
+		m.history.SetYOffset(m.history.YOffset)
+	}
+}
+
+func (m *chatUI) showReply(answer string) {
+	follow := m.history.AtBottom()
+	m.entries[len(m.entries)-1].text = cleanText(answer)
+	m.refreshHistory(follow)
+}
+
+func (m *chatUI) View() string {
+	mode := "Confirm"
+	if m.yolo {
+		mode = "Enter sends"
+	}
+	footer := accent.Render("  " + mode)
+	for _, hint := range []string{"Ctrl+V / ⌥V paste", "Ctrl+J newline", "/help", "/exit"} {
+		next := footer + "  ·  " + hint
+		if lipgloss.Width(next) <= m.width {
+			footer = next
+		}
+	}
+	status := ""
+	switch {
+	case m.confirm:
+		status = "  Send to Muse?  y send · Esc edit"
+	case m.busy && m.cancel == nil:
+		status = "  Stopping…"
+	case m.busy && m.notice != "":
+		status = "  " + m.notice
+	case m.busy:
+		status = fmt.Sprintf("  • Working (%ds · Esc stops waiting)", int(time.Since(m.started).Seconds()))
+	case m.notice != "":
+		status = "  " + m.notice
+	case !m.history.AtBottom():
+		status = "  ↓ End to return to the latest reply"
+	case !m.history.AtTop():
+		status = "  PgUp / PgDn scroll"
 	}
 	if m.image.Token != "" {
-		header += fmt.Sprintf("\n  Image %d × %d · keep it on the clipboard", m.image.Width, m.image.Height)
+		footer = fmt.Sprintf("  Image %d × %d · Esc remove · keep on clipboard", m.image.Width, m.image.Height)
 	}
-	footer := "  Ctrl+V / ⌥V paste  ·  Ctrl+J newline  ·  /yolo  ·  /exit"
-	if m.notice != "" {
-		footer = "  " + m.notice
+	rows := []string{}
+	if m.height > m.input.Height()+2 {
+		rows = append(rows, m.history.View())
 	}
-	if m.confirm {
-		footer = "  Send to the selected Muse chat?  y send · Esc edit"
+	if m.height > m.input.Height()+1 {
+		rows = append(rows, ansi.Truncate(status, m.width, "…"))
 	}
-	return header + "\n" + m.input.View() + "\n" + footer + "\n"
+	composer := m.input.View()
+	if m.width < 6 {
+		lines := strings.Split(composer, "\n")
+		for i, line := range lines {
+			lines[i] = ansi.Truncate(line, m.width, "")
+		}
+		composer = strings.Join(lines, "\n")
+	}
+	rows = append(rows, composer)
+	if m.height > m.input.Height() {
+		rows = append(rows, ansi.Truncate(footer, m.width, "…"))
+	}
+	return strings.Join(rows, "\n")
 }
-func (m *chatUI) paste() tea.Msg {
-	return m.clipboard()
+
+func workTick(start time.Time) tea.Cmd {
+	return tea.Tick(time.Second, func(time.Time) tea.Msg { return elapsedTick(start) })
 }
+
+func (m *chatUI) paste() tea.Msg { return m.clipboard() }
 
 func (m *chatUI) clipboard() clipboardContent {
 	ctx, cancel := context.WithTimeout(m.ctx, 5*time.Second)
@@ -99,17 +205,30 @@ func (m *chatUI) clipboard() clipboardContent {
 	}
 	return clip
 }
+
 func (m *chatUI) send() tea.Cmd {
 	message := strings.TrimSpace(m.input.Value())
 	token := m.image.Token
 	m.confirm = false
 	m.busy = true
+	m.started = time.Now()
 	m.input.Reset()
+	prompt := cleanText(message)
+	if token != "" {
+		prompt = fmt.Sprintf("[Image %d × %d] %s", m.image.Width, m.image.Height, prompt)
+	}
 	m.image = clipboardContent{}
-	return tea.Sequence(tea.Printf("%s  %s", accent.Render("You"), cleanText(message)), func() tea.Msg {
-		ctx, cancel := context.WithTimeout(m.ctx, m.timeout)
+	m.entries = append(m.entries, transcriptEntry{"›", prompt}, transcriptEntry{"●", ""})
+	m.refreshHistory(true)
+	ctx, cancel := context.WithTimeout(m.ctx, m.timeout)
+	m.cancel = cancel
+	return tea.Batch(workTick(m.started), func() tea.Msg {
 		defer cancel()
-		answer, err := conversation(ctx, m.browser, message, token)
+		answer, err := conversation(ctx, m.browser, message, token, func(text string) {
+			if m.publish != nil {
+				m.publish(replyProgress(text))
+			}
+		})
 		return chatResult{answer, err}
 	})
 }
@@ -126,16 +245,48 @@ func cleanText(value string) string {
 func (m *chatUI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch event := msg.(type) {
 	case tea.WindowSizeMsg:
-		m.input.SetWidth(max(10, event.Width-2))
-		m.input.SetHeight(max(1, min(5, event.Height-6)))
-	case chatResult:
-		m.busy = false
-		if event.err != nil {
-			return m, tea.Println(event.err.Error())
+		m.resize(event.Width, event.Height)
+	case tea.MouseMsg:
+		if event.Button == tea.MouseButtonWheelUp || event.Button == tea.MouseButtonWheelDown {
+			m.history, _ = m.history.Update(event)
 		}
-		return m, tea.Printf("%s\n%s\n", accent.Render("Muse"), cleanText(event.answer))
+		return m, nil
+	case elapsedTick:
+		if m.busy && m.started.Equal(time.Time(event)) {
+			return m, workTick(m.started)
+		}
+		return m, nil
+	case replyProgress:
+		if m.busy {
+			m.showReply(string(event))
+		}
+		return m, nil
+	case chatResult:
+		if !m.busy {
+			return m, nil
+		}
+		stopped := m.cancel == nil
+		if m.cancel != nil {
+			m.cancel()
+			m.cancel = nil
+		}
+		m.busy = false
+		m.notice = ""
+		if event.err != nil {
+			text := event.err.Error()
+			if stopped {
+				text = "Stopped waiting. Check the browser before resending."
+			}
+			if partial := m.entries[len(m.entries)-1].text; partial != "" {
+				text = partial + "\n" + text
+			}
+			m.showReply(text)
+		} else {
+			m.showReply(event.answer)
+		}
+		return m, nil
 	case clipboardContent:
-		if m.busy || m.confirm {
+		if m.confirm {
 			return m, nil
 		}
 		switch {
@@ -152,8 +303,29 @@ func (m *chatUI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if event.Type == tea.KeyCtrlC {
 			return m, tea.Quit
 		}
-		if m.busy {
+		switch event.Type {
+		case tea.KeyPgUp:
+			m.history.ViewUp()
 			return m, nil
+		case tea.KeyPgDown:
+			m.history.ViewDown()
+			return m, nil
+		case tea.KeyEnd:
+			if !m.history.AtBottom() {
+				m.history.GotoBottom()
+				return m, nil
+			}
+		case tea.KeyEsc:
+			if !m.confirm && m.image.Token != "" {
+				m.image = clipboardContent{}
+				m.notice = ""
+				return m, nil
+			}
+			if m.busy && m.cancel != nil {
+				m.cancel()
+				m.cancel = nil
+				return m, nil
+			}
 		}
 		if m.confirm {
 			if !event.Paste && (event.String() == "y" || event.String() == "Y") {
@@ -181,20 +353,23 @@ func (m *chatUI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch event.Type {
 		case tea.KeyCtrlV:
 			return m, m.paste
-		case tea.KeyEsc:
-			m.image = clipboardContent{}
-			return m, nil
 		case tea.KeyCtrlJ:
 			m.input.InsertString("\n")
 			return m, nil
 		case tea.KeyEnter:
 			message := strings.TrimSpace(m.input.Value())
+			if m.busy && message != "/exit" && message != "/quit" {
+				m.notice = "Draft ready. Press Enter after the reply."
+				return m, nil
+			}
 			switch message {
 			case "/exit", "/quit":
 				return m, tea.Quit
 			case "/help":
 				m.input.Reset()
-				return m, tea.Println("Enter submits · Ctrl+J adds a line · Ctrl+V, Option+V or /paste reads text or an image\nEsc removes an image · /yolo toggles confirmation · /exit closes the TUI")
+				m.entries = append(m.entries, transcriptEntry{"?", "Enter sends · Ctrl+J newline · Ctrl+V / Option+V / /paste attaches text or an image\nPgUp / PgDn scroll · End follows replies · Esc stops waiting or removes an image\n/yolo toggles confirmation · /exit closes chat"})
+				m.refreshHistory(true)
+				return m, nil
 			case "/paste":
 				m.input.Reset()
 				return m, m.paste
@@ -239,7 +414,7 @@ func readReply(ctx context.Context, browser, message string) (chatReading, error
 	return reading, nil
 }
 
-func conversation(ctx context.Context, browser, message, token string) (string, error) {
+func conversation(ctx context.Context, browser, message, token string, progress func(string)) (string, error) {
 	before, err := readReply(ctx, browser, message)
 	if err != nil {
 		return "", err
@@ -267,6 +442,7 @@ func conversation(ctx context.Context, browser, message, token string) (string, 
 			}
 			if current.Reply != previous {
 				previous = current.Reply
+				progress(previous)
 				stableSince = time.Now()
 			} else if time.Since(stableSince) >= 2*time.Second {
 				return current.Reply, nil

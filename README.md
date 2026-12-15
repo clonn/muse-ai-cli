@@ -32,17 +32,19 @@ muse-ai login
 muse-ai
 ```
 
-Run `muse-ai` to chat in the terminal. Press Enter, then **y** to send. The TUI displays the reply when it can read it from the selected tab. If it times out, check the conversation before retrying.
+Run `muse-ai` to chat in the terminal. Press Enter to send. The input stays at the bottom. Watch the reply update above it while you draft your next message. If it times out, check the conversation before retrying.
 
 | Action | Shortcut |
 | --- | --- |
 | Paste text or one image | Ctrl+V, Option+V on Mac, or `/paste` |
 | Add a line | Ctrl+J |
-| Remove the pending image | Esc |
-| Toggle send on Enter | `/yolo` or start with `muse-ai --yolo` |
+| Scroll back or forward | Page Up / Page Down |
+| Follow the latest output | End |
+| Remove a pending image or stop waiting for a reply | Esc |
+| Toggle send confirmation | `/yolo` |
 | Leave the TUI | `/exit` |
 
-Keep the image on the clipboard until you send it with a message. YOLO skips the local send confirmation. Muse handles task approvals in the browser.
+Keep the image on the clipboard until you send it with a message. Use `/yolo` to require confirmation before sending. Muse handles task approvals in the browser.
 
 ## Send one message
 
@@ -73,4 +75,4 @@ For desktop work, run `muse-ai doctor` to see which permissions are available. Y
 
 For video assembly, desktop commands, MCP, plugins, building from source and CI, see the [developer and advanced usage guide](guides/developer.md).
 
-Agents can run the same commands with the [muse-ai skill](skills/muse-ai/SKILL.md). After installation, `muse-ai --version` prints `muse-ai 0.4.0` for v0.4.0. [View both installer checks for this release](https://github.com/clonn/muse-ai-cli/actions/workflows/release-check.yml).
+Agents can run the same commands with the [muse-ai skill](skills/muse-ai/SKILL.md). After installation, `muse-ai --version` prints `muse-ai 0.4.1` for v0.4.1. [View both installer checks for this release](https://github.com/clonn/muse-ai-cli/actions/workflows/release-check.yml).

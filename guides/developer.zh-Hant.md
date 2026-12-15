@@ -6,17 +6,19 @@
 
 執行 `muse-ai login` 開啟或確認 [Muse 網頁](https://muse.ai/)。登入後選取要使用的聊天分頁，保持訊息欄空白。Mac 支援 Chrome、Safari 或 Edge，Windows 支援 Edge 或 Chrome。macOS 請在「系統設定 → 隱私權與安全性 → 輔助使用」允許終端機。Cookie 由瀏覽器保管。
 
-執行 `muse-ai` 進入終端機對話介面。按 Enter 再按 **y** 送出。TUI 會顯示從分頁讀回的回覆。若等候逾時，請先查看網頁對話再重試。
+執行 `muse-ai` 進入終端機對話介面。按 Enter 直接送出。輸入框固定在底部，回覆會在上方逐步更新。等待時可先打下一句。若等候逾時，請先查看網頁對話再重試。
 
 | 操作 | 快捷鍵 |
 | --- | --- |
 | 貼上文字或一張圖片 | Ctrl+V、Mac 的 Option+V 或 `/paste` |
 | 換行 | Ctrl+J |
-| 移除待送圖片 | Esc |
-| 切換按 Enter 直接送出 | `/yolo` 或以 `muse-ai --yolo` 啟動 |
+| 上下捲動對話 | Page Up / Page Down |
+| 回到最新回覆 | End |
+| 移除待送圖片或停止等待回覆 | Esc |
+| 切換送出前確認 | `/yolo` |
 | 離開 | `/exit` |
 
-貼上圖片後輸入訊息，送出前請保留剪貼簿中的圖片。YOLO 會略過本機的送出確認，Muse 的任務核准由網頁處理。
+貼上圖片後輸入訊息，送出前請保留剪貼簿中的圖片。若希望送出前先確認，輸入 `/yolo`，Muse 的任務核准由網頁處理。
 
 ## 模型授權與自動化
 
@@ -181,14 +183,14 @@ CLI 使用 Go 1.23 以上。macOS 另需 Swift 工具鏈與 macOS 15 SDK，Windo
 ```sh
 swift build -c release
 go build -o .build/muse-ai ./cli
-cp .build/release/muse-ai .build/muse-ai-native-0.4.0
+cp .build/release/muse-ai .build/muse-ai-native-0.4.1
 .build/muse-ai doctor
 ```
 
 ```powershell
 dotnet build Windows/MuseCli.csproj -c Release
 go build -o muse-ai.exe ./cli
-Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.0.exe
+Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.1.exe
 .\muse-ai.exe doctor
 ```
 
@@ -196,18 +198,18 @@ Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.0.exe
 
 推送或開啟 PR 時，GitHub 會測試 macOS 和 Windows 的原始碼建置。要連同最新公開版一起下載、重複安裝及測試，在 **Actions → Platform checks → Run workflow** 選 `main`，或執行 `gh workflow run test.yml --ref main`。預設測試無須 Meta 金鑰。勾選 `live_models` 才會使用儲存庫的 `MODEL_API_KEY` Actions secret，送出一次計費文字請求和一次計費產圖請求。[查看測試紀錄](https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml)
 
-下載 v0.4.0 的使用者可在儲存庫根目錄對已安裝的 CLI 執行下列測試。需要 Python 3。它使用暫存設定目錄，確認輔助程式、MCP 回應、缺少金鑰時的行為，也會讀取 AVI 檔裡的兩個影格。
+下載 v0.4.1 的使用者可在儲存庫根目錄對已安裝的 CLI 執行下列測試。需要 Python 3。它使用暫存設定目錄，確認輔助程式、MCP 回應、缺少金鑰時的行為，也會讀取 AVI 檔裡的兩個影格。
 
 macOS
 
 ```sh
-python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.4.0
+python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.4.1
 ```
 
 Windows PowerShell
 
 ```powershell
-python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.4.0
+python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.4.1
 ```
 
 執行 `go test -run TestExplicitModelPrompts -v ./cli` 可驗證上述英、中提示詞的請求內容與模擬回覆。桌面操作由原生測試視窗驗證；macOS 需要輔助使用與螢幕錄製權限。

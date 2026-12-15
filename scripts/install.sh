@@ -1,11 +1,11 @@
 #!/bin/sh
-# Install the v0.4.0 Apple Silicon release using only tools included in macOS.
+# Install the v0.4.1 Apple Silicon release using only tools included in macOS.
 set -eu
 
 main() {
-    version=0.4.0
+    version=0.4.1
     archive=muse-ai-macos-arm64.tar.gz
-    checksum=dcf45cb5d466f85bd19c5c97123057757d8902c41b1a86caa6bc0406032d2f3c
+    checksum=8b49477aa44ca4a86ddbd3ceddf8d2e0cfaf5a43b10e805163304444fde2d022
     url="https://github.com/clonn/muse-ai-cli/releases/download/v$version/$archive"
 
     if [ "$(/usr/bin/uname -s)" != Darwin ] || [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" != 1 ]; then

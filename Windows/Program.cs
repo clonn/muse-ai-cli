@@ -210,7 +210,7 @@ internal static class Program {
         try {
             Desktop.SetDpiAware();
             object result;
-            if (a.SequenceEqual(new[]{"--version"})) {Console.WriteLine("muse-ai 0.4.0");return 0;}
+            if (a.SequenceEqual(new[]{"--version"})) {Console.WriteLine("muse-ai 0.4.1");return 0;}
             if (a.SequenceEqual(new[]{"doctor"})) result=new {ui_automation=true,interactive_desktop=Environment.UserInteractive,requires_muse_app_for_desktop_commands=false};
             else if (a.Length==3 && a[0]=="browser" && a[1]=="clipboard") result=ClipboardData();
             else if (a.Length==3 && a[0]=="browser" && (a[1]=="send" || a[1]=="read")) result=ChatAction(a[2], a[1]=="read", null);

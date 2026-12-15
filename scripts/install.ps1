@@ -6,8 +6,8 @@ $build = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion')
 if (![Environment]::Is64BitOperatingSystem -or [int]$build -lt 22000) {
     throw 'This release supports Windows 11 x64 or later.'
 }
-$version = '0.4.0'
-$checksum = 'c9da6def4f2f1252748ee59da07e2c707346b1840b3dcf8ed179dd6380e57387'
+$version = '0.4.1'
+$checksum = '15600e60f05b9cf7148de4a8bec216fc2fab6df1400e094a1357b08971b465aa'
 $archive = 'muse-ai-windows-x64.zip'
 $helper = "muse-ai-native-$version.exe"
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
