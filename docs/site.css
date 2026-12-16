@@ -60,3 +60,4 @@ footer span { font-weight: bold }
   aside { display: none }
   .command { flex-wrap: wrap }
 }
+section p { overflow-wrap: anywhere }
