@@ -183,14 +183,14 @@ CLI 使用 Go 1.23 以上。macOS 另需 Swift 工具鏈與 macOS 15 SDK，Windo
 ```sh
 swift build -c release
 go build -o .build/muse-ai ./cli
-cp .build/release/muse-ai .build/muse-ai-native-0.4.1
+cp .build/release/muse-ai .build/muse-ai-native-0.5.0
 .build/muse-ai doctor
 ```
 
 ```powershell
 dotnet build Windows/MuseCli.csproj -c Release
 go build -o muse-ai.exe ./cli
-Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.1.exe
+Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.5.0.exe
 .\muse-ai.exe doctor
 ```
 
@@ -198,18 +198,18 @@ Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.1.exe
 
 推送或開啟 PR 時，GitHub 會測試 macOS 和 Windows 的原始碼建置。要連同最新公開版一起下載、重複安裝及測試，在 **Actions → Platform checks → Run workflow** 選 `main`，或執行 `gh workflow run test.yml --ref main`。預設測試無須 Meta 金鑰。勾選 `live_models` 才會使用儲存庫的 `MODEL_API_KEY` Actions secret，送出一次計費文字請求和一次計費產圖請求。[查看測試紀錄](https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml)
 
-下載 v0.4.1 的使用者可在儲存庫根目錄對已安裝的 CLI 執行下列測試。需要 Python 3。它使用暫存設定目錄，確認輔助程式、MCP 回應、缺少金鑰時的行為，也會讀取 AVI 檔裡的兩個影格。
+下載 v0.5.0 的使用者可在儲存庫根目錄對已安裝的 CLI 執行下列測試。需要 Python 3。它使用暫存設定目錄，確認輔助程式、MCP 回應、缺少金鑰時的行為，也會讀取 AVI 檔裡的兩個影格。
 
 macOS
 
 ```sh
-python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.4.1
+python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.5.0
 ```
 
 Windows PowerShell
 
 ```powershell
-python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.4.1
+python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.5.0
 ```
 
 執行 `go test -run TestExplicitModelPrompts -v ./cli` 可驗證上述英、中提示詞的請求內容與模擬回覆。桌面操作由原生測試視窗驗證；macOS 需要輔助使用與螢幕錄製權限。

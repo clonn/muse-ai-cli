@@ -1,9 +1,9 @@
 class MuseAi < Formula
   desc "Inspect and operate macOS app windows from the terminal"
   homepage "https://github.com/clonn/muse-ai-cli"
-  url "https://github.com/clonn/muse-ai-cli/releases/download/v0.4.1/muse-ai-macos-arm64.tar.gz"
-  version "0.4.1"
-  sha256 "8b49477aa44ca4a86ddbd3ceddf8d2e0cfaf5a43b10e805163304444fde2d022"
+  url "https://github.com/clonn/muse-ai-cli/releases/download/v0.5.0/muse-ai-macos-arm64.tar.gz"
+  version "0.5.0"
+  sha256 "8a55d56dbd70073c0e51cacf7e9a4344c941dab2582dbeffacdb3df41fe78929"
 
   depends_on arch: :arm64
   depends_on macos: :sequoia

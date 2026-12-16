@@ -63,6 +63,18 @@ def check_browser(executable, root):
     run("prompt", "fixture", success=False)
     messages = (root / "messages").read_text().splitlines()
     assert list(map(json.loads, messages)) == [english, chinese, "Write a short welcome.", "draft", "unconfirmed"]
+    result.write_text("submitted")
+    for args in [("connectors",), ("calls",), ("appointments",), ("video",),
+                 ("appointments", "search", "台北 週五"), ("calls", "prepare", "check hours"),
+                 ("video", "edit", "trim 3 seconds"), ("permissions", "ask", "what changed?"),
+                 ("devices", "ask", "which ones?"), ("files", "ask", "list attachments")]:
+        before = (root / "messages").read_text()
+        preview = json.loads(run(args[0], "--preview", *args[1:]))
+        assert not preview["submitted"] and before == (root / "messages").read_text()
+        assert "Submitted" in run(*args)
+        assert json.loads((root / "messages").read_text().splitlines()[-1]) == preview["prompt"]
+    result.write_text("draft")
+    run("calls", success=False)
     print("PASS: mock browser login, receipt, direct prompts, draft and uncertain submission")
 
 

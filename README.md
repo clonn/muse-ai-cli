@@ -59,6 +59,25 @@ muse-ai 幫我寫兩句開發者社群的歡迎詞
 Submitted in Muse. Read the reply in your browser.
 ```
 
+## Review settings and ask Muse about tasks
+
+Run `muse-ai permissions` for local desktop access, `muse-ai devices` for this computer and its browser sign-in state, or `muse-ai files list .` for local names and types. These commands do not upload files or enumerate account devices. On Mac, `muse-ai appointments calendar FROM_ISO TO_ISO` reads the authorized local calendar. Include time zones.
+
+With Muse.app running on Mac and Accessibility enabled, use `muse-ai permissions open`, `devices open`, `connectors open` or `files open` to navigate to the corresponding Muse settings page. Tested with Muse 17.1 in Traditional Chinese. English labels are also recognized. No settings are changed.
+
+The following commands send requests to the selected browser chat. Use `--preview` immediately after the command name to see the message offline.
+
+```sh
+muse-ai connectors
+muse-ai calls prepare "Ask about weekend hours"
+muse-ai appointments --preview search "Friday afternoon in Taipei"
+muse-ai video edit "Trim the first three seconds"
+```
+
+Bare `connectors`, `calls`, `appointments` and `video` ask for a read-only summary. Share a video in the chat first for editing. Use `muse-ai video assemble --output demo.avi frame.png` for local assembly. A submission receipt only confirms message delivery. Check Muse for capabilities, approvals and results.
+
+In the TUI, `/permissions`, `/devices`, `/connectors`, `/files`, `/video`, `/calls` and `/appointments` all send chat questions. Use `/appointments search Friday afternoon` or add `ask TEXT` to any of the seven commands in either interface.
+
 ## Optional Model API
 
 For scripts that need text on stdout or a PNG file, connect a Meta project key. These requests use project billing.
@@ -75,4 +94,4 @@ For desktop work, run `muse-ai doctor` to see which permissions are available. Y
 
 For video assembly, desktop commands, MCP, plugins, building from source and CI, see the [developer and advanced usage guide](guides/developer.md).
 
-Agents can run the same commands with the [muse-ai skill](skills/muse-ai/SKILL.md). After installation, `muse-ai --version` prints `muse-ai 0.4.1` for v0.4.1. [View both installer checks for this release](https://github.com/clonn/muse-ai-cli/actions/workflows/release-check.yml).
+Agents can run the same commands with the [muse-ai skill](skills/muse-ai/SKILL.md). After installation, `muse-ai --version` prints `muse-ai 0.5.0` for v0.5.0. [View both installer checks for this release](https://github.com/clonn/muse-ai-cli/actions/workflows/release-check.yml).

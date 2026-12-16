@@ -59,6 +59,25 @@ muse-ai "Write a short welcome for our developer group."
 Submitted in Muse. Read the reply in your browser.
 ```
 
+## 查看設定與交辦任務
+
+執行 `muse-ai permissions` 查看本機桌面權限，`muse-ai devices` 查看本機平台和瀏覽器登入狀態，`muse-ai files list .` 列出本機檔名和類型。這些指令不會上傳檔案或列出帳號的所有裝置。Mac 另可用 `muse-ai appointments calendar FROM_ISO TO_ISO` 讀取已授權的本機行事曆，起訖時間需含時區。
+
+在 Mac 上啟動 Muse.app 並開啟終端機的輔助使用權限後，可用 `muse-ai permissions open`、`muse-ai devices open`、`muse-ai connectors open` 或 `muse-ai files open` 開啟對應設定頁。已在 Muse 17.1 繁中介面驗證，程式也會辨識英文標籤。這些指令不會變更設定。
+
+下列指令透過瀏覽器中選取的 Muse 對話處理。在指令名稱後加上 `--preview` 即可離線預覽訊息，不會送出。
+
+```sh
+muse-ai connectors
+muse-ai calls prepare "詢問週末營業時間"
+muse-ai appointments --preview search "台北週五下午"
+muse-ai video edit "剪掉開頭三秒"
+```
+
+單獨執行 `connectors`、`calls`、`appointments` 或 `video` 會送出唯讀查詢。請先在對話中分享要編輯的影片。本機合成可用 `muse-ai video assemble --output demo.avi frame.png`。送出回條只代表訊息已提交，實際可用功能、核准與結果請在 Muse 確認。
+
+TUI 中的 `/permissions`、`/devices`、`/connectors`、`/files`、`/video`、`/calls` 和 `/appointments` 都會傳送對話提問。可輸入 `/appointments search 週五下午`。兩種介面也都可在七個指令後加上 `ask 你的問題`。
+
 ## 選用 Model API
 
 需要將文字輸出到標準輸出或儲存 PNG 時，可另行登入 Meta Model API，費用計入你的專案。
@@ -75,4 +94,4 @@ muse-ai image generate --output welcome.png "一個小機器人在聚會門口�
 
 影片合成、桌面指令、MCP、plugin、原始碼建置與 CI，請見[開發與進階使用指南](guides/developer.zh-Hant.md)。
 
-要用代理執行同一組指令，可載入 [muse-ai 技能](skills/muse-ai/SKILL.md)。安裝後可執行 `muse-ai --version`，v0.4.1 的輸出是 `muse-ai 0.4.1`。[查看發行包的雙平台測試結果](https://github.com/clonn/muse-ai-cli/actions/workflows/release-check.yml)。
+要用代理執行同一組指令，可載入 [muse-ai 技能](skills/muse-ai/SKILL.md)。安裝後可執行 `muse-ai --version`，v0.5.0 的輸出是 `muse-ai 0.5.0`。[查看發行包的雙平台測試結果](https://github.com/clonn/muse-ai-cli/actions/workflows/release-check.yml)。

@@ -22,7 +22,11 @@
 <p>輸入訊息，按 Enter 直接送出。輸入框固定在底部，回覆在上方逐步更新。等待時可以先打下一句。按 Page Up 或 Page Down 捲動，按 End 回到最新回覆。若等候逾時，請先在網頁確認再重試。</p>
 <p>按 Ctrl+V、Mac 的 Option+V 或輸入 /paste 貼上文字或一張圖片。送出訊息前請保留剪貼簿中的圖片。按 Esc 移除待送圖片，按 Ctrl+J 換行。</p>
 <div class="command"><pre><code>muse-ai --yolo</code></pre></div><p>預設按 Enter 直接送出。輸入 /yolo 切換送出前確認，/exit 離開。任務核准由 Muse 網頁處理。</p>
-<h3>傳送單則訊息</h3><p>執行其中一個指令，在瀏覽器查看回覆。</p><div class="command"><pre><code>muse-ai &quot;Write a short welcome for our developer group.&quot;</code></pre></div><div class="command"><pre><code>muse-ai 幫我寫兩句開發者社群的歡迎詞</code></pre></div></section>
+<h3>傳送單則訊息</h3><p>執行其中一個指令，在瀏覽器查看回覆。</p><div class="command"><pre><code>muse-ai &quot;Write a short welcome for our developer group.&quot;</code></pre></div><div class="command"><pre><code>muse-ai 幫我寫兩句開發者社群的歡迎詞</code></pre></div>
+<h3>送出前先預覽任務</h3>
+<div class="command"><pre><code>muse-ai appointments --preview search &quot;台北週五下午&quot;</code></pre></div>
+<p>這個指令只在本機顯示訊息。移除 --preview 後，會請 Muse 查詢可用時段。請在瀏覽器查看回覆，查詢時段不代表預約成功。</p>
+<p>用 permissions、devices 和 files 查看本機資訊。在終端機對話中，/permissions、/devices、/files、/connectors、/calls、/appointments 和 /video 都會向 Muse 提問。</p></section>
 <section id="image"><h2>使用 Model API 產生 PNG</h2>
 <p>產圖或以 muse-ai prompt 取得文字輸出，需另行連接 Meta 專案金鑰，費用計入專案。</p><div class="command"><pre><code>muse-ai api login</code></pre></div><div class="command"><pre><code>muse-ai image generate --output guide.png &quot;Muse at a desktop terminal&quot;</code></pre></div></section>
 <section id="clip"><h2>將截圖做成短片</h2><p>下載兩張畫面，在本機執行以下指令，即可產生四秒影片。 <a download href="images/mac-window.png">第一張</a> · <a download href="images/mac-draft.png">第二張</a> · <a download href="images/draft-review.avi">影片成品</a></p><div class="command"><pre><code>muse-ai video assemble --output demo.avi --seconds 2 mac-window.png mac-draft.png</code></pre></div></section>

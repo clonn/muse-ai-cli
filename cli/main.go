@@ -13,14 +13,14 @@ import (
 	"time"
 )
 
-const version = "0.4.1"
+const version = "0.5.0"
 const help = `muse-ai [--yolo]               interactive browser chat (Enter sends, Ctrl+J adds a line)
 muse-ai "YOUR QUESTION"
 muse-ai [--timeout SECONDS] [--report-errors] COMMAND
   login | logout                sign in or out at https://muse.ai/
   api login | api logout        connect or forget the Model API key
   prompt [--key-file FILE] "QUESTION" | prompt -   (Model API)
-  video assemble --output FILE.avi [--seconds 2] FRAME.png ...
+` + taskHelp + `
   image generate --output FILE.png [--key-file FILE] "PROMPT"
   auth status | login | logout | forget
   data clear
@@ -215,6 +215,9 @@ func run(args []string, timeout time.Duration) error {
 	if len(args) == 0 || (len(args) == 1 && args[0] == "--yolo") {
 		return interactive(timeout)
 	}
+	if _, ok := tasks[args[0]]; ok {
+		return taskCommand(ctx, args)
+	}
 	switch args[0] {
 	case "prompt":
 		return printAnswer(ctx, args[1:])
@@ -223,20 +226,13 @@ func run(args []string, timeout time.Duration) error {
 			return e
 		}
 		return passthrough(args)
-	case "api", "login", "logout", "version", "--version", "help", "-h", "--help", "video", "image", "auth", "data", "doctor", "mcp":
+	case "api", "login", "logout", "version", "--version", "help", "-h", "--help", "image", "auth", "data", "doctor", "mcp":
 		// Built-in commands take precedence over free text.
 	default:
 		if strings.HasPrefix(args[0], "-") {
 			return failure("invalid_arguments", "Unknown option. Run muse-ai --help.")
 		}
 		return sendChat(ctx, strings.Join(args, " "))
-	}
-	if len(args) >= 2 && args[0] == "video" && args[1] == "assemble" {
-		receipt, e := assemble(args[2:])
-		if e != nil {
-			return e
-		}
-		return write(receipt)
 	}
 	if len(args) == 3 && args[0] == "image" && args[1] == "generate" && args[2] == "--help" {
 		fmt.Println(`muse-ai image generate --output FILE.png [--size WIDTHxHEIGHT] [--key-file FILE] "PROMPT"`)

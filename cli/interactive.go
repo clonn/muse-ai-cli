@@ -367,7 +367,7 @@ func (m *chatUI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, tea.Quit
 			case "/help":
 				m.input.Reset()
-				m.entries = append(m.entries, transcriptEntry{"?", "Enter sends · Ctrl+J newline · Ctrl+V / Option+V / /paste attaches text or an image\nPgUp / PgDn scroll · End follows replies · Esc stops waiting or removes an image\n/yolo toggles confirmation · /exit closes chat"})
+				m.entries = append(m.entries, transcriptEntry{"?", "Enter sends · Ctrl+J newline · Ctrl+V / Option+V / /paste attaches text or an image\nPgUp / PgDn scroll · End follows replies · Esc stops waiting or removes an image\n/yolo toggles confirmation · /exit closes chat\nAsk Muse: /permissions /devices /connectors /files /video /calls /appointments\nUse /calls prepare TEXT, /appointments search TEXT, /video edit TEXT, or /NAME ask TEXT"})
 				m.refreshHistory(true)
 				return m, nil
 			case "/paste":
@@ -380,6 +380,26 @@ func (m *chatUI) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "":
 				m.notice = "Enter a message first."
 				return m, nil
+			}
+			if strings.HasPrefix(message, "/") {
+				command, rest, _ := strings.Cut(message[1:], " ")
+				if _, ok := tasks[command]; ok {
+					var args []string
+					if rest = strings.TrimSpace(rest); rest != "" {
+						action, text, found := strings.Cut(rest, " ")
+						args = []string{action}
+						if found {
+							args = append(args, text)
+						}
+					}
+					prompt, err := taskPrompt(command, args)
+					if err != nil {
+						m.notice = "Use /" + command + " ask TEXT or /help."
+						return m, nil
+					}
+					message = prompt
+					m.input.SetValue(prompt)
+				}
 			}
 			if len(message) > 1<<20 {
 				m.notice = "Message exceeds 1 MiB."

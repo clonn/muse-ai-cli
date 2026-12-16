@@ -183,14 +183,14 @@ Install Go 1.23+ for the CLI. On macOS, build the helper with the Swift toolchai
 ```sh
 swift build -c release
 go build -o .build/muse-ai ./cli
-cp .build/release/muse-ai .build/muse-ai-native-0.4.1
+cp .build/release/muse-ai .build/muse-ai-native-0.5.0
 .build/muse-ai doctor
 ```
 
 ```powershell
 dotnet build Windows/MuseCli.csproj -c Release
 go build -o muse-ai.exe ./cli
-Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.1.exe
+Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.5.0.exe
 .\muse-ai.exe doctor
 ```
 
@@ -198,18 +198,18 @@ Copy-Item Windows/bin/Release/net48/muse-ai.exe muse-ai-native-0.4.1.exe
 
 Pushes and pull requests run the macOS and Windows source checks. For one run that also downloads, reinstalls and tests the latest published CLI on both platforms, open **Actions → Platform checks → Run workflow** on `main`, or run `gh workflow run test.yml --ref main`. The default suite runs without a Meta key. Select `live_models` only to make one billable text request and one image request using the repository's `MODEL_API_KEY` Actions secret. [Platform checks](https://github.com/clonn/muse-ai-cli/actions/workflows/test.yml)
 
-To test your installed v0.4.1 binary, run the command for your OS from the repository root with Python 3. It uses a temporary profile, checks the native helper, MCP replies and missing-key behavior, and reads both frames from the generated AVI.
+To test your installed v0.5.0 binary, run the command for your OS from the repository root with Python 3. It uses a temporary profile, checks the native helper, MCP replies and missing-key behavior, and reads both frames from the generated AVI.
 
 macOS
 
 ```sh
-python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.4.1
+python3 Tests/cli_smoke.py "$(command -v muse-ai)" --expected-version 0.5.0
 ```
 
 Windows PowerShell
 
 ```powershell
-python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.4.1
+python Tests/cli_smoke.py (Get-Command muse-ai.exe).Source --expected-version 0.5.0
 ```
 
 Run `go test -run TestExplicitModelPrompts -v ./cli` to check the English and Chinese prompt payloads with mock replies. Native desktop checks use an owned window. The macOS fixture requires Accessibility and Screen Recording permissions.

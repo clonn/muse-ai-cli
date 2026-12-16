@@ -50,6 +50,21 @@ def check_cli(executable, expected_version, root):
                                "browser_unavailable", "accessibility_required"}
     assert status["verified_now"] == (status["state"] == "signed_in")
 
+    if "appointments" in run("--help"):
+        assert json.loads(run("permissions"))["scope"] == "local_desktop"
+        assert json.loads(run("devices"))["state"] == status["state"]
+        folder = root / "test folder"
+        folder.mkdir()
+        (folder / "草稿.txt").write_text("unshared")
+        assert json.loads(run("files", "list", str(folder)))["entries"] == [
+            {"name": "草稿.txt", "type": "file"}]
+        for name in ("connectors", "video", "calls", "appointments"):
+            preview = json.loads(run(name, "--preview"))
+            assert preview["submitted"] is False and "Read only" in preview["prompt"]
+        run("calls", "dial", "fixture", success=False)
+        run("appointments", "search", success=False)
+        run("files", "list", "missing-folder", success=False)
+
     requests = [
         {"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}},
         {"method": "notifications/initialized"},
